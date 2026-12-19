@@ -1,9 +1,14 @@
 // Network-first service worker: always tries for the newest version, falls back to the last copy when offline.
 const CACHE = 'timing-assistant-v1';
-const PRECACHE = ['./manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const PRECACHE = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // Cache each file separately so one missing file can never stop the worker from installing.
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => Promise.all(PRECACHE.map(url => cache.add(url).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', event => {
   event.waitUntil(
