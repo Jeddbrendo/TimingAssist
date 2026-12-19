@@ -29,10 +29,10 @@
         /* --- 1. Main App Shell & Tab Styling --- */
         body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background-color: #FFFFFF; }
         .tabs { background-color: #3B79DD; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); display: flex; position: sticky; top: 0; z-index: 1000; justify-content: space-between; align-items: center; padding: 0 20px; }
-        .app-title-group { display: flex; align-items: center; color: white; font-size: 1.2em; font-weight: 600; }
-        .app-title-group .material-symbols-outlined { font-size: 1.5em; margin-right: 8px; font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 40; }
+        .app-title-group { display: flex; align-items: center; color: white; font-size: 1.05em; font-weight: 600; line-height: 1.2; }
+        .app-title-group .material-symbols-outlined { font-size: 1.35em; margin-right: 6px; font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 40; }
         .tab-links-container { display: flex; }
-        .tab-link { padding: 15px 25px; cursor: pointer; border: none; background-color: transparent; font-size: 1em; font-weight: 500; color: #FFFFFF; border-bottom: 5px solid transparent; transition: color 0.2s, border-color 0.2s; }
+        .tab-link { padding: 8px 20px; line-height: 1.2; cursor: pointer; border: none; background-color: transparent; font-size: 1em; font-weight: 500; color: #FFFFFF; border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s; }
         .tab-link:hover { background-color: #649BF6; }
         .tab-link.active { color: #FFFFFF; border-bottom-color: #FFFFFF; }
         .tab-content { display: block; }
@@ -265,6 +265,94 @@
         #cbs-container .success { color: var(--color-success-text); font-weight: bold; margin-top: 15px; padding: 10px; border: 1px solid var(--color-success-border); background-color: var(--color-success-bg); border-radius: 5px; display: inline-block; }
         #cbs-container .success strong { color: var(--color-success-strong); }
         @media (max-width: 480px) { #cbs-container .container { padding: 0; } #cbs-container h1 { font-size: 1.6em; } #cbs-container .panel, #cbs-container .schedule-block { padding: 14px; } #cbs-container .seg-controls { justify-content: flex-start; } }
+
+
+        /* --- 5. Presentation Timer --- */
+        #presentation-timer {
+            --pt-bg: #f7f9fc; --pt-panel: #fff; --pt-text: #273244; --pt-muted: #687386;
+            --pt-border: #e2e8f0; --pt-accent: #3B79DD; --pt-soft: #f1f5f9;
+            --pt-selected: #f0f6ff; --pt-selected-border: #8aaee9; --pt-mode-bg: #edf1f7;
+            --pt-mode-text: #526075; --pt-mode-active: #fff; --pt-input-border: #cbd5e1;
+            --pt-shadow: 0 5px 18px rgba(20,35,60,.045);
+            font-family: 'Open Sans', system-ui, sans-serif; min-height: calc(100vh - 58px);
+            padding: 22px; box-sizing: border-box; background: var(--pt-bg); color: var(--pt-text);
+            color-scheme: light; transition: background-color .18s ease, color .18s ease;
+        }
+        /* Match the dark palette used by the other app tools (not a generic inverted theme). */
+        #presentation-timer[data-theme="dark"] {
+            --pt-bg: #121212; --pt-panel: #1e1e1e; --pt-text: #e6e9ef; --pt-muted: #a7b0c0;
+            --pt-border: #2a2f3a; --pt-accent: #4f8cff; --pt-soft: #252b36;
+            --pt-selected: #152c43; --pt-selected-border: #3c6fa8; --pt-mode-bg: #252b36;
+            --pt-mode-text: #c2cad7; --pt-mode-active: #343d4c; --pt-input-border: #414957;
+            --pt-shadow: 0 1px 2px rgba(0,0,0,.25), 0 6px 16px rgba(0,0,0,.25);
+            color-scheme: dark;
+        }
+        #presentation-timer .pt-wrap { max-width: 980px; margin: 0 auto; }
+        #presentation-timer .pt-panel { background: var(--pt-panel); border: 1px solid var(--pt-border); border-radius: 15px; padding: 20px; margin: 16px 0; box-shadow: var(--pt-shadow); }
+        #presentation-timer h1 { margin: 0 0 6px; font-size: 1.8rem; color: var(--pt-text); }
+        #presentation-timer h2 { margin: 0 0 14px; font-size: 1.15rem; }
+        #presentation-timer .pt-muted { color: var(--pt-muted); }
+        #presentation-timer label { display:block; font-size:.9rem; font-weight:600; margin-bottom:6px; }
+        #presentation-timer input { box-sizing:border-box; width:100%; min-width:0; padding:10px 11px; border:1px solid var(--pt-input-border); border-radius:8px; background:var(--pt-panel); color:var(--pt-text); font:inherit; }
+        #presentation-timer textarea { box-sizing:border-box; width:100%; min-width:0; padding:10px 11px; border:1px solid var(--pt-input-border); border-radius:8px; background:var(--pt-panel); color:var(--pt-text); font:inherit; font-size:.85rem; resize:vertical; }
+        #presentation-timer textarea:focus { outline:2px solid rgba(59,121,221,.2); border-color:var(--pt-accent); }
+        #presentation-timer summary { cursor:pointer; font-weight:600; }
+        #presentation-timer input:focus { outline:2px solid rgba(59,121,221,.2); border-color:var(--pt-accent); }
+        #presentation-timer .pt-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        #presentation-timer .pt-section-row { display:grid; grid-template-columns:minmax(0,1fr) 110px 64px 38px; gap:10px; align-items:end; padding:12px 0; border-bottom:1px solid var(--pt-border); }
+        #presentation-timer .pt-section-row:last-child { border-bottom:0; }
+        #presentation-timer .pt-section-row .pt-color-dot { width:10px; height:10px; display:inline-block; border-radius:50%; margin-right:7px; }
+        #presentation-timer .pt-section-row .pt-color-input { width:100%; height:39px; min-height:39px; padding:4px; cursor:pointer; border-radius:8px; }
+        #presentation-timer .pt-color-control { min-width:0; }
+        #presentation-timer button { cursor:pointer; font:inherit; }
+        #presentation-timer .pt-btn { border:1px solid var(--pt-border); background:var(--pt-panel); color:var(--pt-text); padding:10px 15px; border-radius:9px; font-weight:600; }
+        #presentation-timer .pt-btn.primary { background:#3B79DD; border-color:#3B79DD; color:#fff; }
+        #presentation-timer .pt-btn:disabled { opacity:.45; cursor:not-allowed; }
+        #presentation-timer .pt-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+        #presentation-timer .pt-mode { display:inline-flex; padding:4px; background:var(--pt-mode-bg); border-radius:10px; gap:3px; }
+        #presentation-timer .pt-mode button { border:0; border-radius:7px; padding:8px 13px; background:transparent; color:var(--pt-mode-text); font-weight:600; }
+        #presentation-timer .pt-mode button.active { background:var(--pt-mode-active); color:var(--pt-accent); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+        #presentation-timer .pt-live-grid { display:grid; grid-template-columns:minmax(280px,1fr) minmax(250px,.8fr); gap:22px; align-items:center; }
+        #presentation-timer .pt-clock { width:100%; max-width:430px; margin:0 auto; display:block; }
+        #presentation-timer .pt-clock text { font-family:system-ui,sans-serif; }
+        #presentation-timer .pt-live-side { min-width:0; }
+        #presentation-timer .pt-current { font-size:1.1rem; font-weight:700; margin-bottom:4px; }
+        #presentation-timer .pt-countdown { font-size:clamp(2rem,5vw,3.2rem); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-1px; }
+        #presentation-timer .pt-list { display:grid; gap:8px; margin-top:12px; }
+        #presentation-timer .pt-list-item { display:grid; grid-template-columns:10px minmax(0,1fr) auto; gap:9px; align-items:center; padding:9px 10px; border-radius:9px; border:1px solid var(--pt-border); font-size:.9rem; }
+        #presentation-timer .pt-list-item.current { border-color:var(--pt-selected-border); background:var(--pt-selected); }
+        #presentation-timer .pt-list-item .dot { width:10px; height:10px; border-radius:50%; }
+        #presentation-timer .pt-list-item .times { color:var(--pt-muted); font-size:.8rem; text-align:right; white-space:nowrap; }
+        #presentation-timer .pt-status { border-radius:9px; padding:12px 14px; background:var(--pt-soft); margin-top:12px; font-weight:600; }
+        #presentation-timer .pt-status.over { color:#a52a2a; background:#fff0f0; }
+        #presentation-timer .pt-status.done { color:#176b43; background:#eaf8f0; }
+        #presentation-timer[data-theme="dark"] .pt-status.over { color:#ff9b9b; background:#3b2528; }
+        #presentation-timer[data-theme="dark"] .pt-status.done { color:#75d6a5; background:#193529; }
+        #presentation-timer[data-theme="dark"] .pt-saved-talks { background:#191d24; }
+        #presentation-timer select { border-color:var(--pt-input-border) !important; background:var(--pt-panel) !important; color:var(--pt-text) !important; }
+        #presentation-timer option { background:var(--pt-panel); color:var(--pt-text); }
+        /* Match the icon-only theme buttons used by the other tabs. */
+        #presentation-timer .pt-theme-toggle { display:flex; align-items:center; justify-content:center; margin:0; min-width:0; width:auto; height:auto; padding:5px 10px; background:none; border:1px solid var(--pt-input-border); color:var(--pt-text); font-size:1.5em; line-height:normal; border-radius:8px; cursor:pointer; transition:all .2s; }
+        #presentation-timer .pt-theme-toggle:hover { background-color:var(--pt-border); border-color:var(--pt-accent); }
+        #presentation-timer .pt-theme-toggle .material-symbols-outlined { font-size:1em; line-height:1; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; }
+        #presentation-timer .pt-small { font-size:.84rem; }
+        #presentation-timer .pt-hidden { display:none !important; }
+        @media(max-width:700px) {
+            .tabs { padding:0 8px; }
+            .tab-link { padding:7px 9px; font-size:.88em; }
+            .app-title-group { font-size:.92em; }
+            #presentation-timer { padding:14px 10px; }
+            #presentation-timer .pt-panel { padding:15px; }
+            #presentation-timer .pt-live-grid { grid-template-columns:1fr; gap:8px; }
+            #presentation-timer .pt-clock { max-width:350px; }
+        }
+        @media(max-width:430px) {
+            #presentation-timer .pt-grid { grid-template-columns:1fr; }
+            #presentation-timer .pt-section-row { grid-template-columns:minmax(0,1fr) 78px 52px 32px; gap:6px; }
+            #presentation-timer .pt-section-row input { padding:9px 7px; }
+            #presentation-timer .pt-mode button { padding:8px 9px; font-size:.85rem; }
+        }
+
     </style>
 </head>
 <body>
@@ -273,15 +361,16 @@
         <div class="app-title-group">
             <span class="material-symbols-outlined">data_check</span>
             TIMING ASSISTANT
-            <button onclick="forceAppUpdate()" title="Force Update App" style="background: none; border: none; color: white; cursor: pointer; margin-left: 8px; display: flex; align-items: center; padding: 6px; border-radius: 50%; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.2)'" onmouseout="this.style.backgroundColor='transparent'">
+            <button onclick="forceAppUpdate()" title="Force Update App" style="background: none; border: none; color: white; cursor: pointer; margin-left: 6px; display: flex; align-items: center; padding: 4px; border-radius: 50%; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.2)'" onmouseout="this.style.backgroundColor='transparent'">
                 <span class="material-symbols-outlined" style="font-size: 1.1em; margin: 0;">update</span>
             </button>
         </div>
         
         <div class="tab-links-container">
-            <button class="tab-link active" onclick="openTab('wttp-container')">WT</button>
-            <button class="tab-link" onclick="openTab('clm-container')">CLM</button>
-            <button class="tab-link" onclick="openTab('cbs-container')">CBS</button>
+            <button class="tab-link active" onclick="openTab('wttp-container', this)">WT</button>
+            <button class="tab-link" onclick="openTab('clm-container', this)">CLM</button>
+            <button class="tab-link" onclick="openTab('cbs-container', this)">CBS</button>
+            <button class="tab-link" title="Presentation Timer" onclick="openTab('presentation-timer', this)">PT</button>
         </div>
     </nav>
 
@@ -528,6 +617,91 @@
         </div>
     </div>
 
+
+    <div id="presentation-timer" class="tab-content" style="display:none;">
+      <div class="pt-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div><h1>Presentation Timer</h1><div class="pt-muted">Create, save and reuse talk timers. Set a fresh start time for every delivery.</div></div>
+          <div class="pt-toolbar">
+            <div class="pt-mode" role="group" aria-label="Clock layout">
+              <button type="button" id="ptModePresentation" class="active" onclick="ptSetMode('presentation')">Presentation</button>
+              <button type="button" id="ptModeRealtime" onclick="ptSetMode('realtime')">Real time</button>
+            </div>
+            <button type="button" id="ptThemeToggle" class="pt-theme-toggle" onclick="ptToggleTheme()" aria-label="Switch to dark mode" title="Switch to dark mode"><span id="ptThemeIcon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button>
+          </div>
+        </div>
+        <section id="ptSetup" class="pt-panel">
+          <div class="pt-saved-talks" style="padding:14px;border:1px solid var(--pt-border);border-radius:11px;margin-bottom:20px;">
+            <h2 style="margin:0 0 10px;">Saved talks</h2>
+            <div class="pt-grid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end;">
+              <div><label for="ptSavedTalkSelect">Choose a saved talk</label><select id="ptSavedTalkSelect" style="box-sizing:border-box;width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;background:var(--pt-panel);color:var(--pt-text);font:inherit;"><option value="">Select a talk to load</option></select></div>
+              <div class="pt-toolbar"><button type="button" class="pt-btn" onclick="ptLoadTalk()">Load talk</button><button type="button" class="pt-btn" onclick="ptDeleteTalk()">Delete</button></div>
+            </div>
+            <div class="pt-muted pt-small" id="ptSavedTalkHint" style="margin-top:8px;">Saved talks stay on this device. Their section timings are saved; the planned start time is chosen separately each time.</div>
+            <details style="margin-top:14px;padding-top:12px;border-top:1px solid var(--pt-border);">
+              <summary>Share &amp; backup</summary>
+              <div style="display:grid;gap:18px;margin-top:14px;">
+                <div>
+                  <label for="ptShareCode">Share a talk as a code</label>
+                  <div class="pt-muted pt-small" style="margin-bottom:8px;">Shares the talk chosen in the list above, or the talk currently in the editor if none is chosen.</div>
+                  <div class="pt-toolbar" style="margin-bottom:8px;"><button type="button" class="pt-btn" onclick="ptShareCode()">Get share code</button><button type="button" class="pt-btn pt-hidden" id="ptSendButton" onclick="ptSendCode()">Send…</button></div>
+                  <textarea id="ptShareCode" readonly rows="2" placeholder="Your share code appears here" onfocus="this.select()"></textarea>
+                </div>
+                <div>
+                  <label for="ptImportCode">Import a talk from a code</label>
+                  <textarea id="ptImportCode" rows="2" placeholder="Paste a share code here (it starts with PT1:)"></textarea>
+                  <div class="pt-toolbar" style="margin-top:8px;"><button type="button" class="pt-btn" onclick="ptImportCode()">Import code</button></div>
+                </div>
+                <div>
+                  <label>Backup file</label>
+                  <div class="pt-toolbar">
+                    <button type="button" class="pt-btn" onclick="ptExportTalks()">Export all talks</button>
+                    <button type="button" class="pt-btn" onclick="document.getElementById('ptImportFile').click()">Import file…</button>
+                    <input type="file" id="ptImportFile" class="pt-hidden" accept=".json,application/json" onchange="ptImportFile(this)">
+                  </div>
+                </div>
+                <div id="ptShareStatus" class="pt-status pt-small pt-hidden" role="status" aria-live="polite" style="margin-top:0;"></div>
+              </div>
+            </details>
+          </div>
+          <h2>Set up this presentation</h2>
+          <div class="pt-grid">
+            <div><label for="ptTalkName">Talk title</label><input id="ptTalkName" type="text" placeholder="e.g. Public Talk"></div>
+            <div><label for="ptStartTime">Planned start time</label><div style="display:flex;gap:8px;align-items:stretch;"><input id="ptStartTime" type="time" required oninput="ptStartTimeEdited()"><button type="button" class="pt-btn" onclick="ptUseNow()" title="Follow the current time and start exactly when you press Start">Now</button></div><div class="pt-muted pt-small" style="margin-top:5px;">Left on “Now”, the timer starts the moment you press Start. If you choose an earlier time, the timer catches up to it.</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Sections</h2><span class="pt-muted pt-small" id="ptTotalDuration">Total: 0 minutes</span>
+          </div>
+          <div id="ptSectionEditor"></div>
+          <div class="pt-toolbar" style="margin-top:14px;">
+            <button type="button" class="pt-btn" onclick="ptAddSection()">+ Add section</button>
+            <button type="button" class="pt-btn" onclick="ptSaveTalk()">Save talk</button>
+            <button type="button" class="pt-btn" onclick="ptSaveTalk(true)">Save as new</button>
+            <button type="button" class="pt-btn primary" id="ptStartButton" onclick="ptStart()">Start presentation</button>
+          </div>
+          <p class="pt-muted pt-small" style="margin-bottom:0;">The clock uses your device's real time. Sections advance automatically; the timer cannot be paused. A running timer survives a reload, and the screen is kept awake while a talk is running (where your device supports it).</p>
+        </section>
+        <section id="ptLive" class="pt-panel pt-hidden">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+            <div><h2 id="ptLiveTitle" style="margin:0 0 3px;">Presentation</h2><div class="pt-muted pt-small" id="ptLiveSchedule"></div></div>
+            <div class="pt-toolbar"><button type="button" class="pt-btn primary" id="ptFinishButton" onclick="ptFinish()">Finish presentation</button><button type="button" class="pt-btn" onclick="ptBackToSetup()">Edit setup</button></div>
+          </div>
+          <div class="pt-live-grid">
+            <div><svg id="ptClockSvg" class="pt-clock" viewBox="0 0 320 320" role="img" aria-label="Presentation clock"></svg></div>
+            <div class="pt-live-side">
+              <div class="pt-muted pt-small" id="ptClockLabel">CURRENT SECTION</div>
+              <div class="pt-current" id="ptCurrentName">Waiting to start</div>
+              <div class="pt-countdown" id="ptCountdown">--:--</div>
+              <div class="pt-muted pt-small" id="ptCurrentTimes"></div>
+              <div class="pt-status" id="ptStatus">Ready</div>
+              <div class="pt-list" id="ptLiveSections"></div>
+            </div>
+          </div>
+          <div id="ptFinishedResult" class="pt-hidden" style="margin-top:18px;"></div>
+        </section>
+      </div>
+    </div>
+
     <script>
         // --- 0. App Update Logic ---
         function forceAppUpdate() {
@@ -538,14 +712,12 @@
         }
 
         // --- 1. Tab Switching Logic ---
-        function openTab(tabId) {
+        function openTab(tabId, button) {
             const contents = document.querySelectorAll('.tab-content');
             contents.forEach(content => content.style.display = 'none');
-            
             const links = document.querySelectorAll('.tab-link');
             links.forEach(link => link.classList.remove('active'));
-
-            event.currentTarget.classList.add('active');
+            if (button) button.classList.add('active');
             document.getElementById(tabId).style.display = 'block';
         }
 
@@ -1542,6 +1714,560 @@
 
             document.addEventListener('DOMContentLoaded', initCBS);
         })();
+
+
+        // --- 5. Presentation Timer: isolated, wall-clock driven feature ---
+        (() => {
+            const colors = ['#3987D6', '#20A47A', '#E4A23A', '#9B78CE', '#D66B78', '#4E9CA8', '#7B8C45', '#D18B55'];
+            const defaultColor = index => colors[index % colors.length];
+            const validColor = value => /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? value : null;
+            const sectionColor = (section, index) => validColor(section.color) || defaultColor(index);
+            let sections = [
+                { name: 'Introduction', minutes: 5 },
+                { name: 'Main topic', minutes: 20 },
+                { name: 'Discussion', minutes: 15 },
+                { name: 'Conclusion', minutes: 5 }
+            ];
+            let mode = 'presentation';
+            let startedAt = null;
+            let plannedStart = null;
+            let ticker = null;
+            let finished = false;
+            let finishedAt = null;
+            let lastSectionIndex = -2;
+            const savedTalksKey = 'timingAssistant_savedPresentationTalks_v1';
+            let savedTalks = [];
+            let selectedSavedId = '';
+            let startTimeTouched = false;   // false = start time follows "now" and the timer starts exactly when Start is pressed
+            let wakeLock = null;
+            let wakeLockPending = false;
+            const sessionKey = 'timingAssistant_presentationTimerSession_v1';
+            const makeId = () => 'talk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+
+            const $ = id => document.getElementById(id);
+            const totalSeconds = () => sections.reduce((sum, s) => sum + Math.max(0, Number(s.minutes) || 0) * 60, 0);
+            const pad = n => String(n).padStart(2, '0');
+            const fmt = seconds => {
+                seconds = Math.max(0, Math.floor(seconds));
+                return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+            };
+            const localTime = date => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const timeFromOffset = offsetSeconds => new Date(plannedStart.getTime() + offsetSeconds * 1000);
+            const timeLabel = date => date.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+            function applyTheme(theme) {
+                const root = $('presentation-timer');
+                const dark = theme === 'dark';
+                root.setAttribute('data-theme', dark ? 'dark' : 'light');
+                const icon = $('ptThemeIcon');
+                const button = $('ptThemeToggle');
+                if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
+                if (button) {
+                    button.title = dark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+                    button.setAttribute('aria-label', button.title);
+                }
+            }
+            window.ptToggleTheme = () => {
+                const root = $('presentation-timer');
+                const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                applyTheme(next);
+                try { localStorage.setItem('pt_theme', next); } catch (_) {}
+            };
+            function init() {
+                let savedTheme = 'light';
+                try { savedTheme = localStorage.getItem('pt_theme') || 'light'; } catch (_) {}
+                applyTheme(savedTheme);
+                if (navigator.share) { const sendBtn = $('ptSendButton'); if (sendBtn) sendBtn.classList.remove('pt-hidden'); }
+                $('ptStartTime').value = localTime(new Date());
+                try { savedTalks = JSON.parse(localStorage.getItem(savedTalksKey) || '[]'); if (!Array.isArray(savedTalks)) savedTalks = []; } catch (_) { savedTalks = []; }
+                restoreSession();
+                renderSavedTalks();
+                renderEditor();
+                updateTotal();
+                if (ticker) clearInterval(ticker);
+                ticker = setInterval(() => { tick(); refreshAutoStartTime(); }, 250);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible' && startedAt && !finishedAt) acquireWakeLock();
+                });
+            }
+            // Keep the start-time field on the current time until the person chooses their own.
+            function refreshAutoStartTime() {
+                if (startTimeTouched || startedAt) return;
+                const field = $('ptStartTime');
+                const value = localTime(new Date());
+                if (field && field.value !== value) field.value = value;
+            }
+            window.ptStartTimeEdited = () => { startTimeTouched = true; };
+            window.ptUseNow = () => { startTimeTouched = false; refreshAutoStartTime(); };
+
+            // --- Screen wake lock: keeps the display on while a talk is running ---
+            async function acquireWakeLock() {
+                if (!('wakeLock' in navigator) || wakeLock || wakeLockPending || document.visibilityState !== 'visible') return;
+                wakeLockPending = true;
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => { wakeLock = null; });
+                } catch (_) { wakeLock = null; }
+                wakeLockPending = false;
+            }
+            function releaseWakeLock() {
+                if (wakeLock) { try { wakeLock.release().catch(() => {}); } catch (_) {} wakeLock = null; }
+            }
+
+            // --- Persist a running timer so a reload or app restart does not lose it ---
+            function saveSession() {
+                try {
+                    if (!startedAt) { localStorage.removeItem(sessionKey); return; }
+                    localStorage.setItem(sessionKey, JSON.stringify({
+                        startedAt, finishedAt, mode,
+                        talkName: $('ptTalkName').value.trim(),
+                        selectedSavedId,
+                        sections: sections.map((s, i) => ({ name: String(s.name), minutes: Number(s.minutes), color: sectionColor(s, i) }))
+                    }));
+                } catch (_) {}
+            }
+            function restoreSession() {
+                let data = null;
+                try { data = JSON.parse(localStorage.getItem(sessionKey) || 'null'); } catch (_) { data = null; }
+                if (!data || !Number.isFinite(data.startedAt) || !Array.isArray(data.sections) || !data.sections.length) return;
+                const restored = data.sections.map((s, i) => ({ name: String(s.name || ''), minutes: Number(s.minutes), color: validColor(s.color) || defaultColor(i) }));
+                const total = restored.reduce((sum, s) => sum + s.minutes * 60, 0);
+                if (restored.some(s => !(s.minutes > 0)) || !(total > 0)) { try { localStorage.removeItem(sessionKey); } catch (_) {} return; }
+                const endedAt = Number.isFinite(data.finishedAt) ? data.finishedAt : data.startedAt + total * 1000;
+                // Ignore sessions that ended more than six hours ago.
+                if (Date.now() - endedAt > 6 * 3600 * 1000) { try { localStorage.removeItem(sessionKey); } catch (_) {} return; }
+                sections = restored;
+                mode = data.mode === 'realtime' ? 'realtime' : 'presentation';
+                startedAt = data.startedAt;
+                plannedStart = new Date(startedAt);
+                finishedAt = Number.isFinite(data.finishedAt) ? data.finishedAt : null;
+                finished = finishedAt !== null;
+                selectedSavedId = savedTalks.some(t => t.id === data.selectedSavedId) ? data.selectedSavedId : '';
+                startTimeTouched = true;
+                $('ptStartTime').value = localTime(plannedStart);
+                $('ptTalkName').value = data.talkName || '';
+                $('ptModePresentation').classList.toggle('active', mode === 'presentation');
+                $('ptModeRealtime').classList.toggle('active', mode === 'realtime');
+                $('ptFinishButton').disabled = finished;
+                $('ptSetup').classList.add('pt-hidden'); $('ptLive').classList.remove('pt-hidden');
+                $('ptFinishedResult').classList.add('pt-hidden');
+                $('ptLiveTitle').textContent = data.talkName || 'Presentation';
+                // Do not buzz for the section that was already running before the reload.
+                const elapsed = Math.max(0, (Date.now() - startedAt) / 1000);
+                const running = sectionOffsets().find(x => elapsed >= x.start && elapsed < x.end);
+                lastSectionIndex = running && !finished ? running.index : -2;
+                tick();
+                if (!finished) acquireWakeLock();
+            }
+            function renderEditor() {
+                $('ptSectionEditor').innerHTML = sections.map((section, i) => `
+                    <div class="pt-section-row" data-index="${i}">
+                      <div><label for="ptName${i}"><span class="pt-color-dot" id="ptColorDot${i}" style="background:${sectionColor(section, i)}"></span>Section ${i + 1}</label><input id="ptName${i}" type="text" value="${escapeHtml(section.name)}" maxlength="60" placeholder="Section name" oninput="ptUpdateSection(${i},'name',this.value)"></div>
+                      <div><label for="ptMinutes${i}">Minutes</label><input id="ptMinutes${i}" type="number" min="0" max="60" step="any" value="${section.minutes}" oninput="ptUpdateSection(${i},'minutes',this.value)" title="Use the arrows for whole minutes, or type a decimal for seconds (for example, 2.5 = 2 minutes 30 seconds)."></div>
+                      <div class="pt-color-control"><label for="ptColor${i}">Colour</label><input id="ptColor${i}" class="pt-color-input" type="color" value="${sectionColor(section, i)}" aria-label="Choose colour for section ${i + 1}" title="Choose section colour" oninput="ptUpdateSection(${i},'color',this.value)"></div>
+                      <button type="button" class="pt-btn" aria-label="Remove section ${i+1}" title="Remove section" onclick="ptRemoveSection(${i})" ${sections.length===1?'disabled':''}>×</button>
+                    </div>`).join('');
+            }
+            function renderSavedTalks() {
+                const select = $('ptSavedTalkSelect');
+                if (!select) return;
+                select.innerHTML = '<option value="">Select a talk to load</option>' + savedTalks.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name || 'Untitled talk')}</option>`).join('');
+                select.value = selectedSavedId;
+                $('ptSavedTalkHint').textContent = savedTalks.length
+                    ? `${savedTalks.length} saved talk${savedTalks.length === 1 ? '' : 's'} on this device. Start time is not saved; choose it for each delivery.`
+                    : 'No saved talks yet. Build a talk and choose Save talk. Saved talks stay on this device.';
+            }
+            function persistSavedTalks() {
+                try { localStorage.setItem(savedTalksKey, JSON.stringify(savedTalks)); renderSavedTalks(); return true; }
+                catch (_) { alert('Could not save the talk. Your device storage may be full or unavailable.'); return false; }
+            }
+            window.ptLoadTalk = () => {
+                const id = $('ptSavedTalkSelect').value;
+                const talk = savedTalks.find(t => t.id === id);
+                if (!talk) { alert('Choose a saved talk first.'); return; }
+                selectedSavedId = talk.id;
+                $('ptTalkName').value = talk.name || '';
+                sections = talk.sections.map((s, i) => ({name:String(s.name || ''), minutes:Number(s.minutes), color:validColor(s.color) || defaultColor(i)}));
+                renderEditor(); updateTotal(); renderSavedTalks();
+                // Deliberately leave the planned start time untouched: it is set per delivery.
+            };
+            window.ptSaveTalk = (saveAsNew = false) => {
+                const name = $('ptTalkName').value.trim();
+                const duration = totalSeconds();
+                if (!name) { alert('Please enter a talk title before saving.'); $('ptTalkName').focus(); return; }
+                if (!sections.length || sections.some(s => !String(s.name).trim() || !Number.isFinite(Number(s.minutes)) || Number(s.minutes) <= 0) || duration > 3600) {
+                    alert('Please give every section a name and a valid duration. The total must be 60 minutes or less.'); return;
+                }
+                let talk = !saveAsNew && selectedSavedId ? savedTalks.find(t => t.id === selectedSavedId) : null;
+                if (talk) {
+                    talk.name = name;
+                    talk.sections = sections.map((s, i) => ({name:String(s.name).trim(), minutes:Number(s.minutes), color:sectionColor(s, i)}));
+                    talk.updatedAt = new Date().toISOString();
+                } else {
+                    talk = {id:makeId(), name, sections:sections.map((s, i) => ({name:String(s.name).trim(), minutes:Number(s.minutes), color:sectionColor(s, i)})), createdAt:new Date().toISOString()};
+                    savedTalks.push(talk);
+                    selectedSavedId = talk.id;
+                }
+                persistSavedTalks();
+                $('ptSavedTalkSelect').value = selectedSavedId;
+                alert(`“${name}” has been saved on this device.`);
+            };
+            window.ptDeleteTalk = () => {
+                const id = $('ptSavedTalkSelect').value || selectedSavedId;
+                const talk = savedTalks.find(t => t.id === id);
+                if (!talk) { alert('Choose a saved talk to delete.'); return; }
+                if (!confirm(`Delete the saved talk “${talk.name}”? This cannot be undone.`)) return;
+                savedTalks = savedTalks.filter(t => t.id !== id);
+                if (selectedSavedId === id) selectedSavedId = '';
+                persistSavedTalks();
+            };
+            // --- Sharing & backup: share codes and JSON files ---
+            function sanitizeTalk(raw) {
+                if (!raw || typeof raw !== 'object') return null;
+                const name = String(raw.name == null ? '' : raw.name).trim().slice(0, 100);
+                if (!name || !Array.isArray(raw.sections) || !raw.sections.length || raw.sections.length > 12) return null;
+                const secs = [];
+                for (let i = 0; i < raw.sections.length; i++) {
+                    const s = raw.sections[i];
+                    if (!s || typeof s !== 'object') return null;
+                    const sName = String(s.name == null ? '' : s.name).trim().slice(0, 60);
+                    const minutes = Number(s.minutes);
+                    if (!sName || !Number.isFinite(minutes) || minutes <= 0 || minutes > 60) return null;
+                    secs.push({ name: sName, minutes, color: (validColor(s.color) || defaultColor(i)).toLowerCase() });
+                }
+                if (secs.reduce((sum, s) => sum + s.minutes * 60, 0) > 3600) return null;
+                return { name, sections: secs };
+            }
+            function encodeTalk(talk) {
+                const payload = JSON.stringify({ v: 1, n: talk.name, s: talk.sections.map(s => [s.name, s.minutes, s.color.replace('#', '')]) });
+                let bin = '';
+                new TextEncoder().encode(payload).forEach(b => { bin += String.fromCharCode(b); });
+                return 'PT1:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '~';
+            }
+            function decodeTalk(text) {
+                text = String(text || '');
+                // The code ends with "~". Whitespace inside it (added by chat apps wrapping lines) is ignored.
+                let m = text.match(/PT1:([A-Za-z0-9_\-\s]+)~/);
+                if (!m) m = text.match(/PT1:([A-Za-z0-9_\-]+)/);
+                if (!m) return null;
+                try {
+                    let b64 = m[1].replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+                    while (b64.length % 4) b64 += '=';
+                    const bin = atob(b64);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    const obj = JSON.parse(new TextDecoder().decode(bytes));
+                    if (!obj || obj.v !== 1 || !Array.isArray(obj.s)) return null;
+                    return sanitizeTalk({ name: obj.n, sections: obj.s.map(a => ({ name: a && a[0], minutes: a && a[1], color: '#' + (a && a[2]) })) });
+                } catch (_) { return null; }
+            }
+            function setShareStatus(message, kind) {
+                const el = $('ptShareStatus');
+                el.textContent = message;
+                el.className = 'pt-status pt-small' + (kind === 'error' ? ' over' : (kind === 'ok' ? ' done' : ''));
+                el.style.marginTop = '0';
+            }
+            async function copyText(text, field) {
+                try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (_) {}
+                try { field.focus(); field.select(); return document.execCommand('copy'); } catch (_) { return false; }
+            }
+            function talkForSharing() {
+                const id = $('ptSavedTalkSelect').value;
+                if (id) {
+                    const saved = savedTalks.find(t => t.id === id);
+                    return saved ? sanitizeTalk(saved) : null;
+                }
+                return sanitizeTalk({ name: $('ptTalkName').value, sections });
+            }
+            window.ptShareCode = async () => {
+                const talk = talkForSharing();
+                if (!talk) { setShareStatus('Choose a saved talk, or give the editor a talk title and valid sections (60 minutes or less in total), then try again.', 'error'); return null; }
+                const code = encodeTalk(talk);
+                const field = $('ptShareCode');
+                field.value = code;
+                const copied = await copyText(code, field);
+                setShareStatus(copied ? `Share code for “${talk.name}” copied. Paste it into a message to send it.` : `Share code for “${talk.name}” is ready. Tap the code to select it, then copy it.`, 'ok');
+                return code;
+            };
+            window.ptSendCode = async () => {
+                const code = $('ptShareCode').value || await window.ptShareCode();
+                if (!code || !navigator.share) return;
+                try { await navigator.share({ title: 'Presentation timer talk', text: code }); }
+                catch (e) { if (!e || e.name !== 'AbortError') setShareStatus('Could not open the share sheet. The code is in the box above to copy.', 'error'); }
+            };
+            // Adds talks to the saved list without overwriting anything. Identical talks are skipped; same-name talks with different content are renamed.
+            function addImportedTalks(talks) {
+                const signature = t => JSON.stringify([t.name, t.sections.map((s, i) => [String(s.name), Number(s.minutes), (validColor(s.color) || defaultColor(i)).toLowerCase()])]);
+                const before = savedTalks.slice();
+                const known = new Set(savedTalks.map(signature));
+                const names = new Set(savedTalks.map(t => t.name));
+                let added = 0, duplicates = 0, renamed = 0, lastId = '';
+                talks.forEach(talk => {
+                    if (known.has(signature(talk))) { duplicates++; return; }
+                    let name = talk.name;
+                    if (names.has(name)) {
+                        let candidate = `${name} (imported)`, n = 2;
+                        while (names.has(candidate)) candidate = `${name} (imported ${n++})`;
+                        name = candidate; renamed++;
+                    }
+                    const entry = { id: makeId(), name, sections: talk.sections.map(s => ({ ...s })), createdAt: new Date().toISOString(), importedAt: new Date().toISOString() };
+                    savedTalks.push(entry);
+                    known.add(signature(talk)); names.add(name);
+                    added++; lastId = entry.id;
+                });
+                if (added && !persistSavedTalks()) { savedTalks = before; renderSavedTalks(); return { added: 0, duplicates, renamed: 0, lastId: '', failed: true }; }
+                if (lastId) $('ptSavedTalkSelect').value = lastId;
+                return { added, duplicates, renamed, lastId, failed: false };
+            }
+            function describeImport(r, skippedInvalid) {
+                if (r.failed) return 'Could not save the imported talks. Your device storage may be full or unavailable.';
+                const parts = [];
+                if (r.added) parts.push(`Added ${r.added} talk${r.added === 1 ? '' : 's'}${r.renamed ? ` (${r.renamed} renamed because a different talk already had that title)` : ''}.`);
+                if (r.duplicates) parts.push(`${r.duplicates} already saved, so skipped.`);
+                if (skippedInvalid) parts.push(`${skippedInvalid} could not be read and ${skippedInvalid === 1 ? 'was' : 'were'} skipped.`);
+                if (r.added) parts.push('Choose a talk in the list above and press Load talk to use it.');
+                return parts.join(' ') || 'Nothing to import.';
+            }
+            window.ptImportCode = () => {
+                const field = $('ptImportCode');
+                if (!field.value.trim()) { setShareStatus('Paste a share code first.', 'error'); return; }
+                const talk = decodeTalk(field.value);
+                if (!talk) { setShareStatus('That doesn’t look like a valid share code. Copy the whole code, starting with PT1:', 'error'); return; }
+                const r = addImportedTalks([talk]);
+                setShareStatus(describeImport(r, 0), r.added || r.duplicates ? 'ok' : 'error');
+                if (r.added || r.duplicates) field.value = '';
+            };
+            window.ptExportTalks = async () => {
+                if (!savedTalks.length) { setShareStatus('There are no saved talks to export yet.', 'error'); return; }
+                const talks = savedTalks.map(sanitizeTalk).filter(Boolean);
+                const data = { app: 'timing-assistant-presentation-timer', version: 1, exportedAt: new Date().toISOString(), talks };
+                const d = new Date();
+                const filename = `timing-assistant-talks-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                if (isIOS && navigator.canShare && typeof File === 'function') {
+                    try {
+                        const file = new File([blob], filename, { type: 'application/json' });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: 'Presentation timer talks' });
+                            setShareStatus(`Exported ${talks.length} talk${talks.length === 1 ? '' : 's'}.`, 'ok');
+                            return;
+                        }
+                    } catch (e) { if (e && e.name === 'AbortError') return; }
+                }
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url; link.download = filename;
+                document.body.appendChild(link); link.click(); link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                setShareStatus(`Exported ${talks.length} talk${talks.length === 1 ? '' : 's'} to ${filename}.`, 'ok');
+            };
+            window.ptImportFile = input => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                if (file.size > 2 * 1024 * 1024) { setShareStatus('That file is too large to be a talks backup.', 'error'); input.value = ''; return; }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    input.value = '';
+                    let parsed;
+                    try { parsed = JSON.parse(String(reader.result)); } catch (_) { setShareStatus('That file could not be read. Choose a backup exported from this app.', 'error'); return; }
+                    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.talks) ? parsed.talks : (parsed && parsed.sections ? [parsed] : null));
+                    if (!list || !list.length) { setShareStatus('That file doesn’t contain any talks.', 'error'); return; }
+                    const valid = list.map(sanitizeTalk).filter(Boolean);
+                    const skipped = list.length - valid.length;
+                    if (!valid.length) { setShareStatus('None of the talks in that file could be read.', 'error'); return; }
+                    const r = addImportedTalks(valid);
+                    setShareStatus(describeImport(r, skipped), r.added || r.duplicates ? 'ok' : 'error');
+                };
+                reader.onerror = () => { input.value = ''; setShareStatus('That file could not be read.', 'error'); };
+                reader.readAsText(file);
+            };
+
+            function updateTotal() {
+                const seconds = totalSeconds();
+                $('ptTotalDuration').textContent = `Total: ${fmt(seconds)}${seconds > 3600 ? ' — maximum is 60:00' : ''}`;
+                $('ptStartButton').disabled = sections.some(s => !Number.isFinite(Number(s.minutes)) || Number(s.minutes) <= 0) || seconds <= 0 || seconds > 3600;
+            }
+            window.ptUpdateSection = (index, field, value) => {
+                if (!sections[index]) return;
+                sections[index][field] = value;
+                if (field === 'color') {
+                    const dot = $('ptColorDot' + index);
+                    if (dot) dot.style.background = sectionColor(sections[index], index);
+                    if (startedAt) tick();
+                }
+                updateTotal();
+            };
+            window.ptAddSection = () => {
+                if (sections.length >= 12) return;
+                sections.push({name:`Section ${sections.length + 1}`, minutes:5, color:defaultColor(sections.length)});
+                renderEditor(); updateTotal();
+            };
+            window.ptRemoveSection = index => {
+                if (sections.length <= 1) return;
+                sections.splice(index,1); renderEditor(); updateTotal();
+            };
+            window.ptSetMode = value => {
+                mode = value;
+                $('ptModePresentation').classList.toggle('active', mode === 'presentation');
+                $('ptModeRealtime').classList.toggle('active', mode === 'realtime');
+                if (startedAt) { tick(); saveSession(); }
+            };
+            window.ptStart = () => {
+                const secs = totalSeconds();
+                if (!secs || secs > 3600 || sections.some(s => !String(s.name).trim() || Number(s.minutes) <= 0)) {
+                    alert('Please give every section a name and a duration. The total must be 60 minutes or less.'); return;
+                }
+                const now = new Date();
+                if (startTimeTouched) {
+                    const [hh, mm] = String($('ptStartTime').value || '').split(':').map(Number);
+                    if (!Number.isInteger(hh) || !Number.isInteger(mm)) {
+                        alert('Please choose a planned start time, or press Now.'); $('ptStartTime').focus(); return;
+                    }
+                    plannedStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+                } else {
+                    plannedStart = now; // start exactly when the button is pressed
+                }
+                // If the selected clock time is in the future, the timer waits for it. If it has passed today, elapsed time is counted from that real clock time.
+                startedAt = plannedStart.getTime();
+                finished = false; finishedAt = null; lastSectionIndex = -2;
+                $('ptFinishButton').disabled = false;
+                $('ptSetup').classList.add('pt-hidden'); $('ptLive').classList.remove('pt-hidden');
+                $('ptLiveTitle').textContent = $('ptTalkName').value.trim() || 'Presentation';
+                $('ptFinishedResult').classList.add('pt-hidden');
+                tick();
+                saveSession();
+                acquireWakeLock();
+            };
+            window.ptBackToSetup = () => {
+                if (finished || confirm('Return to setup? The current presentation timer will be reset.')) {
+                    startedAt = null; plannedStart = null; finished = false; finishedAt = null;
+                    saveSession(); releaseWakeLock();
+                    $('ptLive').classList.add('pt-hidden'); $('ptSetup').classList.remove('pt-hidden');
+                }
+            };
+            window.ptFinish = () => {
+                if (!startedAt || finishedAt) return;
+                if (Date.now() < startedAt) { alert('The scheduled start time has not arrived yet.'); return; }
+                finishedAt = Date.now(); finished = true;
+                $('ptFinishButton').disabled = true;
+                tick();
+                saveSession(); releaseWakeLock();
+            };
+
+            function sectionOffsets() {
+                let offset = 0;
+                return sections.map((s,i) => {
+                    const duration = Math.max(0, Number(s.minutes) || 0) * 60;
+                    const item = { ...s, index:i, start:offset, end:offset+duration, duration };
+                    offset += duration;
+                    return item;
+                });
+            }
+            function getSvg() {
+                const total = totalSeconds();
+                const clockNow = finishedAt ?? Date.now();
+                const elapsed = Math.max(0, (clockNow - startedAt) / 1000);
+                const waiting = clockNow < startedAt;
+                const C = 2 * Math.PI * 96;
+                const list = sectionOffsets();
+                const startSeconds = plannedStart.getHours()*3600 + plannedStart.getMinutes()*60 + plannedStart.getSeconds();
+                const circumference = C;
+                let arcs = '';
+                list.forEach(item => {
+                    let fraction, offsetFraction;
+                    if (mode === 'presentation') {
+                        fraction = item.duration / total;
+                        offsetFraction = item.start / total;
+                    } else {
+                        // Minute dial: the full circle is one hour, so arcs sit where a minute hand would point.
+                        fraction = item.duration / 3600;
+                        offsetFraction = ((startSeconds + item.start) % 3600) / 3600;
+                    }
+                    const length = Math.max(0.5, circumference * fraction);
+                    const dashOffset = -circumference * offsetFraction;
+                    arcs += `<circle cx="160" cy="160" r="96" fill="none" stroke="${sectionColor(item, item.index)}" stroke-width="18" stroke-dasharray="${length} ${circumference-length}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 160 160)"/>`;
+                });
+                let ticks = '';
+                const tickCount = 12;
+                for (let i=0;i<tickCount;i++) {
+                    const angle = i*360/tickCount;
+                    ticks += `<line x1="160" y1="31" x2="160" y2="41" stroke="currentColor" opacity=".5" stroke-width="1.5" transform="rotate(${angle} 160 160)"/>`;
+                }
+                const labels = mode === 'presentation'
+                    ? `<g fill="currentColor" font-size="10" text-anchor="middle"><text x="160" y="55">0</text><text x="263" y="164">${Math.round(total/240)}</text><text x="160" y="276">${Math.round(total/120)}</text><text x="57" y="164">${Math.round(total/80)}</text></g>`
+                    : `<g fill="currentColor" font-size="12" text-anchor="middle"><text x="160" y="57">12</text><text x="263" y="164">3</text><text x="160" y="276">6</text><text x="57" y="164">9</text></g>`;
+                let current = (waiting || finishedAt) ? null : list.find(x => elapsed >= x.start && elapsed < x.end);
+                const centerLabel = mode === 'presentation' ? 'ELAPSED' : 'CURRENT TIME';
+                const centerTime = mode === 'presentation' ? fmt(elapsed) : timeLabel(new Date(clockNow));
+                const sectionLabel = current ? escapeHtml(current.name).toUpperCase() : (finishedAt ? 'FINISHED' : (waiting ? 'NOT STARTED' : (elapsed >= total ? 'OVERTIME' : 'NOT STARTED'))) ;
+                const remaining = current ? fmt(current.end-elapsed) : (finishedAt ? 'Talk complete' : (waiting ? 'Until start' : (elapsed >= total ? 'Overtime' : fmt(total))));
+                // An inner progress arc provides a second, quieter indication of time passing.
+                const progress = Math.min(1, elapsed/total);
+                const innerC = 2*Math.PI*76;
+                const timeRed = '#FF1E1E';
+                let nowMarker = '';
+                if (mode === 'realtime') {
+                    const nowDate = new Date(clockNow);
+                    const minuteAngle = (nowDate.getMinutes()*60 + nowDate.getSeconds() + nowDate.getMilliseconds()/1000) / 3600 * 360;
+                    nowMarker = `<line x1="160" y1="55" x2="160" y2="84" stroke="${timeRed}" stroke-width="3" stroke-linecap="round" transform="rotate(${minuteAngle} 160 160)"/>`;
+                }
+                const progressArc = `<circle cx="160" cy="160" r="76" fill="none" stroke="currentColor" opacity=".10" stroke-width="2"/>${mode === 'presentation' ? `<circle cx="160" cy="160" r="76" fill="none" stroke="${timeRed}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${innerC*progress} ${innerC}" transform="rotate(-90 160 160)"/>` : ''}`;
+                return `<circle cx="160" cy="160" r="119" fill="none" stroke="currentColor" stroke-opacity=".10" stroke-width="1"/><circle cx="160" cy="160" r="96" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="18"/>${arcs}${ticks}${labels}${progressArc}${nowMarker}<text x="160" y="137" font-size="10" fill="currentColor" text-anchor="middle" letter-spacing="1">${centerLabel}</text><text x="160" y="169" font-size="29" font-weight="600" fill="currentColor" text-anchor="middle">${centerTime}</text><text x="160" y="190" font-size="11" fill="${current ? sectionColor(current, current.index) : 'currentColor'}" text-anchor="middle">${sectionLabel}</text><text x="160" y="211" font-size="10" fill="currentColor" opacity=".65" text-anchor="middle">${current ? remaining+' left' : remaining}</text>`;
+            }
+            function tick() {
+                if (!startedAt || !plannedStart) return;
+                const now = finishedAt ?? Date.now();
+                const elapsed = Math.max(0, (now-startedAt)/1000);
+                const total = totalSeconds();
+                const list = sectionOffsets();
+                const waiting = now < startedAt;
+                const current = (waiting || finishedAt) ? null : list.find(x => elapsed >= x.start && elapsed < x.end);
+                $('ptClockSvg').innerHTML = getSvg();
+                $('ptClockSvg').setAttribute('aria-label', mode === 'presentation' ? 'Presentation progress clock' : 'Real-time clock with scheduled sections');
+                $('ptClockLabel').textContent = finishedAt ? 'PRESENTATION COMPLETE' : (waiting ? 'STARTS AT' : (elapsed >= total ? 'PRESENTATION TIME REACHED' : 'CURRENT SECTION'));
+                $('ptCurrentName').textContent = finishedAt ? 'Presentation finished' : (waiting ? 'Waiting for scheduled start' : (current ? current.name : 'Presentation time reached'));
+                $('ptCountdown').textContent = finishedAt ? '00:00' : (waiting ? fmt(Math.max(0,(startedAt-now)/1000)) : (current ? fmt(current.end-elapsed) : '00:00'));
+                if (finishedAt) $('ptCurrentTimes').textContent = `Actual finish ${timeLabel(new Date(finishedAt))}`;
+                else if (waiting) $('ptCurrentTimes').textContent = `Scheduled start ${timeLabel(plannedStart)}`;
+                else if (current) $('ptCurrentTimes').textContent = `${timeLabel(timeFromOffset(current.start))} – ${timeLabel(timeFromOffset(current.end))}`;
+                else $('ptCurrentTimes').textContent = `Finished at ${timeLabel(timeFromOffset(total))}`;
+                $('ptLiveSchedule').textContent = `${timeLabel(plannedStart)} – ${timeLabel(timeFromOffset(total))} · ${fmt(total)} total`;
+                $('ptLiveSections').innerHTML = list.map(item => {
+                    const isCurrent = current && item.index === current.index;
+                    const state = elapsed >= item.end ? 'Complete' : (isCurrent ? 'Now' : (elapsed < item.start ? 'Upcoming' : ''));
+                    return `<div class="pt-list-item ${isCurrent?'current':''}"><span class="dot" style="background:${sectionColor(item, item.index)}"></span><span><strong>${escapeHtml(item.name)}</strong><br><span class="pt-muted pt-small">${fmt(item.duration)}</span></span><span class="times">${timeLabel(timeFromOffset(item.start))}–${timeLabel(timeFromOffset(item.end))}<br>${state}</span></div>`;
+                }).join('');
+                const status = $('ptStatus');
+                if (waiting) { status.className='pt-status'; status.textContent='Waiting for the scheduled start time. The clock will begin automatically.'; }
+                else if (finishedAt) {
+                    status.className='pt-status '+(elapsed>total?'over':'done');
+                    status.textContent = elapsed > total ? `Finished ${fmt(elapsed-total)} overtime` : (elapsed < total ? `Finished ${fmt(total-elapsed)} early` : 'Finished on schedule');
+                    showFinished(elapsed-total, total);
+                } else if (elapsed < total) { status.className='pt-status'; status.textContent=`${fmt(total-elapsed)} remaining in the presentation`; }
+                else {
+                    status.className='pt-status over';
+                    status.textContent = `Overtime so far: ${fmt(elapsed-total)} — finish the presentation to record the final result.`;
+                }
+                if (current && current.index !== lastSectionIndex) {
+                    lastSectionIndex = current.index;
+                    try { if ('vibrate' in navigator) navigator.vibrate(80); } catch (_) {}
+                }
+            }
+            function showFinished(delta, total) {
+                const result = $('ptFinishedResult');
+                result.classList.remove('pt-hidden');
+                const seconds = Math.round(Math.abs(delta));
+                if (seconds > 0) {
+                    result.innerHTML = `<div class="pt-status ${delta>0?'over':'done'}"><strong>${delta>0?'Finished overtime':'Finished early'}</strong><br>${fmt(seconds)} ${delta>0?'over':'under'} the planned duration.</div>`;
+                } else {
+                    result.innerHTML = '<div class="pt-status done"><strong>Finished on schedule.</strong></div>';
+                }
+            }
+            document.addEventListener('DOMContentLoaded', init);
+        })();
+
     </script>
 </body>
 </html>
