@@ -1,31 +1,33 @@
-const CACHE_NAME = 'timing-assistant-v1';
-const PRECACHE_URLS = ['./timing_assistant.html'];
+// Network-first service worker: always tries for the newest version, falls back to the last copy when offline.
+const CACHE = 'timing-assistant-v1';
+const PRECACHE = ['./manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+const keyFor = request => {
+  if (request.mode !== 'navigate') return request;
+  const url = new URL(request.url); url.search = '';   // ignore ?v=... update parameters
+  return url.toString();
+};
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith('http')) return;
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return response;
-      })
-      .catch(() => caches.match(event.request))
+    fetch(request, { cache: 'no-cache' }).then(response => {
+      if (response && (response.ok || response.type === 'opaque')) {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(keyFor(request), copy)).catch(() => {});
+      }
+      return response;
+    }).catch(() =>
+      caches.match(keyFor(request), { ignoreSearch: true }).then(cached =>
+        cached || (request.mode === 'navigate' ? caches.match('./') : null) || Response.error())
+    )
   );
 });
