@@ -28,7 +28,8 @@
 
     <style>
         /* --- 1. Main App Shell & Tab Styling --- */
-        body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background-color: #FFFFFF; }
+        html, body { min-height: 100%; }
+        body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background-color: #FFFFFF; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
         .tabs { background-color: #3B79DD; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); display: flex; position: sticky; top: 0; z-index: 1000; justify-content: space-between; align-items: center; padding: 0 20px; }
         .app-title-group { display: flex; align-items: center; color: white; font-size: 1.05em; font-weight: 600; line-height: 1.2; }
         .app-title-group .material-symbols-outlined { font-size: 1.35em; margin-right: 6px; font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 40; }
@@ -36,7 +37,7 @@
         .tab-link { padding: 8px 20px; line-height: 1.2; cursor: pointer; border: none; background-color: transparent; font-size: 1em; font-weight: 500; color: #FFFFFF; border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s; }
         .tab-link:hover { background-color: #649BF6; }
         .tab-link.active { color: #FFFFFF; border-bottom-color: #FFFFFF; }
-        .tab-content { display: block; }
+        .tab-content { display: block; flex: 1 0 auto; box-sizing: border-box; }
 
         /* --- 2. Scoped CSS for Watchtower Timing Planner (WTTP_v6.html) --- */
         #wttp-container {
@@ -85,11 +86,18 @@
         #wttp-container .mode-toggle-container { margin-bottom: 25px; padding: 10px; border-radius: 8px; background-color: var(--color-border-light); display: inline-block; }
         #wttp-container.dark-mode .mode-toggle-container { background-color: #333333; }
         #wttp-container #modeSwitch { margin-right: 10px; }
-        #wttp-container button:not(.toggle-button) { background-color: var(--color-button-bg); color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; margin-top: 15px; font-size: 1em; font-weight: bold; transition: background-color 0.3s, transform 0.1s; }
-        #wttp-container button:not(.toggle-button):hover { background-color: var(--color-button-hover); }
-        #wttp-container button:not(.toggle-button):active { transform: scale(0.99); }
+        #wttp-container button:not(.toggle-button):not(.step-btn) { background-color: var(--color-button-bg); color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; margin-top: 15px; font-size: 1em; font-weight: bold; transition: background-color 0.3s, transform 0.1s; }
+        #wttp-container button:not(.toggle-button):not(.step-btn):hover { background-color: var(--color-button-hover); }
+        #wttp-container button:not(.toggle-button):not(.step-btn):active { transform: scale(0.99); }
         #wttp-container .print-button { background-color: #007bff; margin-left: 10px; }
         #wttp-container .print-button:hover { background-color: #0056b3; }
+        #wttp-container .send-pt-button { background-color: #6f42c1; margin-left: 10px; }
+        #wttp-container .send-pt-button:hover { background-color: #59339d; }
+        #wttp-container .step-wrap { display: inline-flex; align-items: stretch; gap: 3px; vertical-align: middle; flex-shrink: 0; }
+        #wttp-container .step-btn { appearance: none; background-color: var(--color-border-light); color: var(--color-text-body); border: 1px solid var(--color-border-input); border-radius: 6px; padding: 0; margin: 0; min-width: 28px; min-height: 28px; font-size: 1em; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background-color 0.15s, border-color 0.15s; }
+        #wttp-container .step-btn:hover { border-color: var(--color-primary); background-color: var(--color-table-result-bg); }
+        #wttp-container .schedule-table .step-btn, #wttp-container #readingCalcTable .step-btn { min-width: 24px; min-height: 24px; font-size: 0.9em; border-radius: 4px; }
+        @media print { #wttp-container .step-btn, #wttp-container .send-pt-button { display: none !important; } }
         #wttp-container hr { border: 0; height: 1px; background-color: var(--color-border-light); margin: 40px 0; }
         #wttp-container table { width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); border-radius: 8px; overflow: hidden; }
         #wttp-container.dark-mode table { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
@@ -122,76 +130,676 @@
         #wttp-container input[type="number"]::-webkit-outer-spin-button, #wttp-container input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         @media (prefers-reduced-motion: reduce) { #wttp-container * { transition: none !important; animation: none !important; } }
         
-        /* --- 3. Scoped CSS for CLM Time Tracker --- */
-        #clm-container { --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #4b5563; --accent: #2563eb; --accent-600: #1d4ed8; --border: #e5e7eb; --ok: #16a34a; --ok-600: #15803d; --bad: #dc2626; --bad-600: #b91c1c; --warning: #f59e0b; --warning-600: #d97706; --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px rgba(0, 0, 0, .12); --config-border: #5B3C88; --block-a-border: #3C7E8A; --block-b-border: #D68F01; --block-c-border: #BF2F14; --block-a-bg: #DEEDF0; --block-b-bg: #fef9f1; --block-c-bg: #fbeceb; --heading-color: #1d4ed8; }
-        #clm-container[data-theme="dark"] { --bg: #121212; --panel: #1e1e1e; --text: #e6e9ef; --muted: #a7b0c0; --accent: #4f8cff; --accent-600: #2f6fe6; --border: #2a2f3a; --ok: #2ec27e; --ok-600: #15803d; --bad: #ff5d5d; --bad-600: #b91c1c; --warning: #facc15; --warning-600: #eab308; --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 16px rgba(0, 0, 0, .25); --config-border: #5B3C88; --block-a-border: #3C7E8A; --block-b-border: #D68F01; --block-c-border: #BF2F14; --block-a-bg: #152C31; --block-b-bg: #352e1a; --block-c-bg: #331c1c; --heading-color: #8ab4f8; }
-        #clm-container { font: 16px/2.2 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; color: var(--text); background: var(--bg); padding: 15px 20px; }
-        
-        #clm-container .container { max-width: 1100px; margin: 15px auto; }
-        #clm-container .header-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; }
-        #clm-container .toggle-button { display: flex; align-items: center; justify-content: center; margin: 0; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.5em; padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
-        #clm-container .toggle-button:hover { background-color: var(--border); border-color: var(--accent); }
-        #clm-container .lead-description { color: var(--muted); font-size: .95rem; line-height: 1.4; margin-top: 5px; margin-bottom: 12px; }
-        #clm-container h1 { font-size: 1.8rem; margin: 0; color: var(--heading-color); }
-        #clm-container .panel, #clm-container .schedule-block { background: var(--panel); border: 2px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 14px; }
-        #clm-container .config-panel { border-color: var(--config-border); }
-        #clm-container .block-a { border-color: var(--block-a-border); background: var(--block-a-bg); }
-        #clm-container .block-b { border-color: var(--block-b-border); background: var(--block-b-bg); }
-        #clm-container .block-c { border-color: var(--block-c-border); background: var(--block-c-bg); }
-        #clm-container .schedule-block h3 { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; font-weight: 600; margin-top: 0; margin-bottom: 8px; font-size: 1.1em; }
-        #clm-container .grid { display: grid; gap: 8px; }
-        #clm-container .row { display: grid; gap: 8px; grid-template-columns: 1fr; }
-        @media (min-width: 560px) { #clm-container .row-2 { grid-template-columns: 1fr 1fr; } }
-        @media (min-width: 740px) { #clm-container .row-3 { grid-template-columns: 1fr; } }
-        #clm-container fieldset { border: none; margin: 0; padding: 0; }
-        #clm-container legend { font-weight: 600; margin-bottom: 4px; }
-        #clm-container label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 2px; }
+        /* --- 3. Scoped CSS for CLM Time Tracker (Compact Option A: Soft Filled Controls) --- */
+        #clm-container {
+            --bg: #f4f6f9; --panel: #ffffff; --block-bg: #f8fafc; --surface: #e6ecf2; --surface-read: #eef2f6;
+            --row-border: #dce3ec; --banner-neutral: #e2e8f0; --banner-neutral-text: #0f172a;
+            --text: #0f172a; --muted: #4b5563; --accent: #2459a4; --accent-600: #1d4ed8; --border: #dce3ec;
+            --ok: #176541; --ok-600: #125033; --bad: #a32929; --bad-600: #872020; --warning: #d97706; --warning-600: #b45309;
+            --config-border: #5B3C88; --block-a-border: #3C7E8A; --block-b-border: #D68F01; --block-c-border: #BF2F14;
+            --block-a-bg: #DEEDF0; --block-b-bg: #fef9f1; --block-c-bg: #fbeceb; --heading-color: #1d4ed8;
+            font: 13px/1.3 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            color: var(--text); background: var(--bg); padding: 8px; color-scheme: light;
+        }
+        #clm-container[data-theme="dark"] {
+            --bg: #121212; --panel: #1e1e1e; --block-bg: #1e1e1e; --surface: #2a2f3a; --surface-read: #232833;
+            --row-border: #2a2f3a; --banner-neutral: #2a2f3a; --banner-neutral-text: #e6e9ef;
+            --text: #e6e9ef; --muted: #a7b0c0; --accent: #2459a4; --accent-600: #1d4885; --border: #2a2f3a;
+            --ok: #176541; --ok-600: #125033; --bad: #a32929; --bad-600: #872020; --warning: #d97706; --warning-600: #b45309;
+            --config-border: #5B3C88; --block-a-border: #3C7E8A; --block-b-border: #D68F01; --block-c-border: #BF2F14;
+            --block-a-bg: #152C31; --block-b-bg: #352e1a; --block-c-bg: #331c1c; --heading-color: #8ab4f8;
+            color-scheme: dark;
+        }
+        #clm-container *, #clm-container *::before, #clm-container *::after { box-sizing: border-box; }
+        #clm-container .container { width: 100%; max-width: 760px; margin: 0 auto; background: var(--panel); border-radius: 8px; padding: 6px; }
+        #clm-container .header-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+        #clm-container h1 { font-size: 16px; line-height: 1.25; margin: 0; color: var(--heading-color); display: inline-flex; align-items: center; gap: 4px; }
+        #clm-container h1 .material-symbols-outlined { font-size: 1.1em; vertical-align: middle; }
+        #clm-container .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; vertical-align: middle; font-size: 16px; }
+        #clm-container .toggle-button { display: inline-flex; align-items: center; justify-content: center; min-height: 26px; padding: 3px 8px; margin: 0; border: 0; border-radius: 4px; background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; transition: opacity 0.15s; }
+        #clm-container .toggle-button:hover { opacity: 0.88; }
+        #clm-container .lead-description { color: var(--muted); font-size: 12px; line-height: 1.3; margin: 4px 0; }
+        #clm-container .grid { display: block; }
+        #clm-container .panel, #clm-container .schedule-block {
+            --banner: var(--banner-neutral); --banner-text: var(--banner-neutral-text);
+            background: var(--block-bg); border: 0; border-left: 1.5px solid var(--banner);
+            border-radius: 4px; box-shadow: none; padding: 5px; margin-top: 5px; margin-bottom: 0;
+        }
+        #clm-container .config-panel { --banner: var(--config-border); --banner-text: #ffffff; }
+        #clm-container .block-a { --banner: var(--block-a-border); --banner-text: #ffffff; background: var(--block-a-bg); }
+        #clm-container .block-b { --banner: var(--block-b-border); --banner-text: #ffffff; background: var(--block-b-bg); }
+        #clm-container .block-c { --banner: var(--block-c-border); --banner-text: #ffffff; background: var(--block-c-bg); }
+        #clm-container .block-title, #clm-container .block-heading {
+            background: var(--banner); color: var(--banner-text); margin: -5px -5px 0;
+            border-radius: 3px 3px 0 0; padding: 6px 8px; min-width: 0;
+        }
+        #clm-container .block-title { font-size: 14px; line-height: 1.3; font-weight: 700; letter-spacing: 0.025em; overflow-wrap: anywhere; display: block; }
+        #clm-container .block-heading { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+        #clm-container .block-heading h3 { flex: 1 1 150px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.3; font-weight: 700; letter-spacing: 0.025em; overflow-wrap: anywhere; color: inherit; }
+        #clm-container .block-bottom { text-align: right; margin-top: 4px; }
+        #clm-container .block-heading .btn, #clm-container .block-bottom .btn { font-size: 10px; line-height: 1.2; min-height: 21px; padding: 3px 6px; }
+        #clm-container fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+        #clm-container .cfg { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin-top: 5px; }
+        #clm-container .cfgitem { flex: 0 0 auto; min-width: 0; }
+        #clm-container .cfg .end-field { width: 96px; }
+        #clm-container .cfg .share-wrap { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+        #clm-container label { display: block; color: var(--muted); font-size: 10.5px; margin-bottom: 2px; line-height: 1.15; white-space: nowrap; }
         #clm-container input, #clm-container button { font: inherit; }
-        #clm-container input[type="text"], #clm-container input[type="time"] { width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
-        #clm-container input[data-actual-duration][readonly], #clm-container input#meetingEnd[readonly] { background: var(--border); cursor: default; opacity: 0.8; }
-        #clm-container .btn { appearance: none; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; font-size: 0.95em; }
-        #clm-container .btn.primary { background: var(--accent); border-color: var(--accent-600); color: #fff; }
-        #clm-container .btn.ghost { background: transparent; }
-        #clm-container .btn.ok { background: var(--ok); color: white; border-color: var(--ok-600); }
-        #clm-container .btn.warn { background: var(--bad); color: white; border-color: var(--bad-600); }
-        #clm-container .btn-icon { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0; margin-left: 6px; line-height: 1; transition: color 0.2s; }
-        #clm-container .btn-icon:hover { color: var(--bad); }
-        #clm-container h1 .material-symbols-outlined { font-size: 1.1em; margin-left: 8px; vertical-align: center }
-        #clm-container .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
-        #clm-container .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-        
-        #clm-container .schedule { display: grid; gap: 6px; }
-        #clm-container .seg { border: 1px dashed var(--border); border-radius: 8px; padding: 8px 12px; display: grid; gap: 6px; background: var(--panel); }
-        #clm-container .seg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        #clm-container .seg-title { font-weight: 600; font-size: 0.95em; }
-        #clm-container .seg-meta { display: flex; align-items: center; }
-        #clm-container .seg-grid { display: grid; gap: 8px; grid-template-columns: 1fr; }
-        @media (min-width: 640px) { #clm-container .seg-grid { grid-template-columns: 1fr 1.5fr; align-items: end; } }
-        #clm-container .time-control-group { display: flex; flex-direction: column; gap: 2px; }
-        #clm-container .time-control-group label { margin-bottom: 0; }
-        #clm-container .time-control-group input { margin-top: 0; }
-        #clm-container .target-duration-group { display: flex; flex-direction: column; gap: 2px; }
-        #clm-container .target-duration-group label { margin-bottom: 0; }
-        #clm-container .time-control-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        #clm-container .clock { font-variant-numeric: tabular-nums; letter-spacing: .3px; }
-        #clm-container .pill { font-size: .75rem; border-radius: 999px; padding: 2px 6px; border: 1px solid var(--border); color: var(--muted); }
-        #clm-container .pill.ok { background: var(--ok); color: white; border-color: var(--ok-600); }
-        #clm-container .pill.bad { background: var(--bad); color: white; border-color: var(--bad-600); }
-        #clm-container .pill.warn-time { background: var(--warning); color: white; border-color: var(--warning-600); }
-        #clm-container .pill.target-time { background: var(--border); color: var(--text); }
-        #clm-container .hint { color: var(--muted); font-size: .85rem; }
-        #clm-container .btn-icon[data-reset]:hover { color: var(--warning-600); }
-        #clm-container .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 15px; box-sizing: border-box; }
-        #clm-container .modal-content { background: var(--panel); padding: 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); max-width: 400px; width: 100%; text-align: center; border: 1px solid var(--border); }
-        #clm-container .modal-content h3 { margin-top: 0; color: var(--text); margin-bottom: 12px; }
-        #clm-container .modal-content p { color: var(--muted); line-height: 1.5; margin-bottom: 20px; font-size: 0.9em; }
-        #clm-container .modal-buttons { display: flex; justify-content: flex-end; gap: 10px; }
-        #clm-container .share-options { text-align: left; margin-bottom: 20px; }
-        #clm-container .share-options .option { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-        #clm-container .share-options label { color: var(--text); font-size: 0.95rem; margin: 0; }
+        #clm-container input[type="text"], #clm-container input[type="time"] {
+            width: 100%; min-width: 0; min-height: 25px; padding: 2px 5px; border: 0; border-radius: 4px;
+            background: var(--surface); color: var(--text); text-align: center; font-variant-numeric: tabular-nums; line-height: 1.2;
+        }
+        #clm-container input[readonly] { background: var(--surface-read); cursor: default; }
+        #clm-container .step {
+            display: inline-grid; grid-template-columns: 22px 46px 22px; gap: 0; min-width: 0;
+            background: var(--surface); border-radius: 4px; align-items: stretch; overflow: hidden;
+        }
+        #clm-container .step.clock-step { grid-template-columns: 22px 98px 22px; }
+        #clm-container .step .step-btn {
+            appearance: none; border: 0; background: transparent; color: var(--text); font-size: 14px; font-weight: 600;
+            min-height: 25px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+        }
+        #clm-container .step .step-btn:hover { background: rgba(128, 128, 128, 0.16); }
+        #clm-container .step input { background: transparent; border-radius: 0; padding: 2px 1px; min-height: 25px; }
+        #clm-container .clock { font-weight: 700; display: inline-block; padding: 4px 2px; font-variant-numeric: tabular-nums; letter-spacing: .2px; line-height: 1.2; white-space: nowrap; }
+        #clm-container .btn {
+            appearance: none; border: 0; border-radius: 4px; background: var(--surface); color: var(--text);
+            min-height: 25px; padding: 2px 6px; cursor: pointer; display: inline-flex; align-items: center;
+            justify-content: center; gap: 4px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+        }
+        #clm-container .btn:hover { opacity: 0.9; }
+        #clm-container .btn.primary { background: var(--accent); color: #ffffff; }
+        #clm-container .btn.ghost { background: var(--surface); color: var(--text); }
+        #clm-container .btn.ok { background: var(--ok); color: #ffffff; }
+        #clm-container .btn.warn { background: var(--bad); color: #ffffff; }
+        #clm-container .btn-icon {
+            appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+            min-height: 22px; min-width: 24px; padding: 2px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+        }
+        #clm-container .btn-icon:hover { color: var(--bad); background: rgba(128, 128, 128, 0.14); }
+        #clm-container .btn-icon[data-reset]:hover { color: var(--warning); }
+        #clm-container .schedule { display: grid; gap: 0; margin-top: 4px; }
+        #clm-container .seg { border: 0; border-bottom: 1px solid var(--row-border); border-radius: 0; padding: 5px 2px; background: transparent; min-width: 0; }
+        #clm-container .seg:last-child { border-bottom: 0; }
+        #clm-container .seg-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+        #clm-container .seg-title { font-weight: 700; font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
+        #clm-container .seg-meta { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+        /* Option A2: Tight 4-Column Fixed Grid (Target 90px, Actual 50px, Start 76px, Stop 76px) */
+        #clm-container .seg-grid { display: grid; grid-template-columns: 90px 50px 76px 76px; gap: 4px; align-items: end; margin-top: 4px; width: fit-content; max-width: 100%; }
+        #clm-container .actual-field { width: 50px; }
+        #clm-container .col-btn-stamp { display: flex; flex-direction: column; gap: 2px; }
+        #clm-container .col-btn-stamp .btn { width: 76px; min-height: 24px; padding: 2px 4px; font-size: 12px; }
+        #clm-container .col-btn-stamp .stamp { width: 76px; min-height: 18px; font-size: 10.5px; padding: 1px 2px; background: var(--surface-read); color: var(--muted); border-radius: 3px; }
+        #clm-container .pill {
+            display: inline-flex; align-items: center; justify-content: center; min-height: 20px; font-size: 11px;
+            padding: 1px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--muted);
+            font-variant-numeric: tabular-nums; line-height: 1.2;
+        }
+        #clm-container .pill.ok { background: var(--ok); color: #ffffff; }
+        #clm-container .pill.bad { background: var(--bad); color: #ffffff; }
+        #clm-container .pill.warn-time { background: var(--warning); color: #ffffff; }
+        #clm-container .pill.target-time { background: transparent; color: var(--muted); }
+        #clm-container .hint { color: var(--muted); font-size: 11px; }
+        #clm-container .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 15px; }
+        #clm-container .modal-content { background: var(--panel); padding: 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); max-width: 400px; width: 100%; text-align: center; border: 1px solid var(--border); }
+        #clm-container .modal-content h3 { margin: 0 0 10px; font-size: 15px; color: var(--text); }
+        #clm-container .modal-content p { color: var(--muted); line-height: 1.4; margin: 0 0 14px; font-size: 12px; }
+        #clm-container .modal-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+        #clm-container .share-options { text-align: left; margin-bottom: 14px; }
+        #clm-container .share-options .option { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        #clm-container .share-options label { color: var(--text); font-size: 13px; margin: 0; }
         #clm-container .share-options input[type="checkbox"] { width: 1.1em; height: 1.1em; }
-        #clm-container .share-options fieldset { border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; margin-top: 10px; }
-        #clm-container .share-options legend { padding: 0 5px; font-size: .85rem; }
+        #clm-container .share-options fieldset { border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+        #clm-container .share-options legend { padding: 0 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+        @media (max-width: 340px) {
+            #clm-container .seg-grid { grid-template-columns: 90px 50px; }
+        }
+        @media (max-width: 230px) {
+            #clm-container { padding: 4px; }
+        }
+
+        /* --- CLM Sub-tabs, Chairman Tracker Rows & Vertical Live Display --- */
+        #clm-container {
+            --chair: #4f46e5;
+            --chair-soft: rgba(79, 70, 229, 0.12);
+            --chair-border: rgba(79, 70, 229, 0.35);
+            --chair-text: #3730a3;
+            --rail-bg: #e2e8f0;
+        }
+        #clm-container[data-theme="dark"] {
+            --chair: #6366f1;
+            --chair-soft: rgba(99, 102, 241, 0.18);
+            --chair-border: rgba(129, 140, 248, 0.45);
+            --chair-text: #c7d2fe;
+            --rail-bg: #232833;
+        }
+        #clm-container .clm-subtabs {
+            display: inline-flex; gap: 4px; background: var(--surface); padding: 3px; border-radius: 6px; margin: 4px 0 6px;
+        }
+        #clm-container .clm-subtab {
+            appearance: none; border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+            padding: 5px 12px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+        }
+        #clm-container .clm-subtab.active { background: var(--accent); color: #ffffff; }
+        #clm-container .chairman-summary-bar {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+            margin-top: 6px; padding: 5px 8px; border-radius: 4px; background: var(--chair-soft);
+            border: 1px solid var(--chair-border); font-size: 11.5px; color: var(--chair-text);
+        }
+        #clm-container .chairman-summary-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        #clm-container .chair-dot {
+            width: 7px; height: 7px; border-radius: 50%; background: var(--chair); display: inline-block;
+        }
+        #clm-container .chair-dot.live { animation: clmChairPulse 1.2s ease-in-out infinite; }
+        @keyframes clmChairPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+        #clm-container .chairman-row {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
+            padding: 4px 6px; margin: 2px 0; border-radius: 4px; background: var(--chair-soft);
+            border-left: 3px solid var(--chair); font-size: 11px; color: var(--chair-text);
+        }
+        #clm-container .chairman-row-left { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; min-width: 0; }
+        #clm-container .chairman-row-sub { font-weight: 500; opacity: 0.85; overflow-wrap: anywhere; }
+        #clm-container .chairman-row-right { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+        #clm-container .chairman-pill {
+            display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px;
+            background: var(--chair); color: #ffffff; font-weight: 700; font-size: 11px; font-variant-numeric: tabular-nums;
+        }
+
+        /* Vertical Live Display — Option B (Pure Color Bar Left | Hero, Action & Minimal Stats Right) */
+        #clm-container.live-wide .container { max-width: 560px; }
+        #clm-container .clm-live-view { margin-top: 8px; }
+        #clm-container .live-shell {
+            display: grid;
+            grid-template-columns: 74px minmax(0, 1fr);
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        /* Left Column: Clean Clock Ruler + Pure Color Proportional Bar (no text inside blocks) */
+        #clm-container .live-rail-panel {
+            background: transparent;
+            border: 0;
+            padding: 4px 0;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        #clm-container .rail-ruler-and-bar {
+            position: relative;
+            display: grid;
+            grid-template-columns: 38px 26px;
+            gap: 8px;
+            flex: 1;
+            min-height: 430px;
+        }
+        #clm-container .rail-ruler {
+            position: relative;
+            height: 100%;
+        }
+        #clm-container .rail-tick {
+            position: absolute;
+            right: 6px;
+            transform: translateY(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            line-height: 1;
+        }
+        #clm-container .rail-tick::after {
+            content: "";
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            width: 4px;
+            height: 1px;
+            background: var(--border);
+        }
+        #clm-container .rail-tick.minor {
+            font-size: 0;
+            height: 1px;
+        }
+        #clm-container .rail-tick.minor::after {
+            width: 3px;
+            opacity: 0.65;
+        }
+        #clm-container .rail-bar-wrap {
+            position: relative;
+            height: 100%;
+            min-width: 0;
+        }
+        #clm-container .rail-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 9px;
+            background: var(--rail-bg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+        }
+        /* Strictly proportional pure color blocks (no labels inside) */
+        #clm-container .rail-seg {
+            min-height: 0;
+            width: 100%;
+            position: relative;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.35);
+            transition: opacity 0.2s, box-shadow 0.2s;
+        }
+        #clm-container .rail-seg:last-child { border-bottom: 0; }
+        #clm-container .rail-seg.song {
+            background: repeating-linear-gradient(-45deg, #475569, #475569 4px, #64748b 4px, #64748b 8px) !important;
+        }
+        #clm-container .rail-seg.done { opacity: 0.38; }
+        #clm-container .rail-seg.active {
+            opacity: 1;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+            z-index: 2;
+        }
+        #clm-container .rail-seg.chair-gap {
+            background: repeating-linear-gradient(45deg, var(--chair), var(--chair) 3px, rgba(255,255,255,0.3) 3px, rgba(255,255,255,0.3) 6px);
+            opacity: 0.96;
+        }
+        #clm-container .rail-seg.chair-gap.live {
+            box-shadow: inset 0 0 0 1.5px #ffffff;
+            animation: clmChairPulse 1.2s ease-in-out infinite;
+        }
+
+        /* Clean Plan & Actual Indicator Lines across the slim color bar */
+        #clm-container .rail-marker-line {
+            position: absolute;
+            left: -3px;
+            right: -3px;
+            height: 2px;
+            z-index: 5;
+            pointer-events: none;
+        }
+        #clm-container .rail-marker-line.plan {
+            background: rgba(148, 163, 184, 0.9);
+            height: 1.5px;
+        }
+        #clm-container .rail-marker-line.plan::before {
+            content: "";
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background: #94a3b8;
+        }
+        #clm-container .rail-marker-line.act {
+            background: #ffffff;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.55);
+            z-index: 6;
+        }
+        #clm-container:not([data-theme="dark"]) .rail-marker-line.act {
+            background: #0f172a;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+        }
+        #clm-container .rail-marker-line.act.chair-mode {
+            background: var(--chair);
+        }
+        #clm-container .rail-marker-tag {
+            position: absolute;
+            right: calc(100% + 2px);
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 999px;
+            line-height: 1;
+            letter-spacing: 0.25px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+        #clm-container .rail-marker-line.plan .rail-marker-tag {
+            display: none;
+        }
+        #clm-container .rail-marker-line.act .rail-marker-tag {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        }
+        #clm-container:not([data-theme="dark"]) .rail-marker-line.act .rail-marker-tag {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        #clm-container .rail-marker-line.act.chair-mode .rail-marker-tag {
+            background: var(--chair);
+            color: #ffffff;
+        }
+
+        /* Right Column: Option B Card Stack (Hero Card -> Primary Action -> Minimal Stats -> Collapsible Chairman Drawer) */
+        #clm-container .live-cards-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            min-width: 0;
+        }
+        #clm-container .live-hero-card {
+            background: var(--block-bg);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+        #clm-container .live-shell.mode-chair .live-hero-card { border-top-color: var(--chair); }
+        #clm-container .live-shell.mode-warn .live-hero-card { border-top-color: var(--warning); }
+        #clm-container .live-shell.mode-over .live-hero-card { border-top-color: var(--bad); }
+
+        #clm-container .live-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        #clm-container .live-sec-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #ffffff;
+            background: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        #clm-container .live-status-pill {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+        #clm-container .live-title {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 2px 0 0;
+            color: var(--text);
+            overflow-wrap: anywhere;
+        }
+        #clm-container .live-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+        }
+        #clm-container .live-hero-meter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        #clm-container .live-clock-col {
+            min-width: 0;
+            flex: 1;
+        }
+        #clm-container .live-big-time {
+            font-size: clamp(38px, 11vw, 54px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -1.5px;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            margin: 0;
+        }
+        #clm-container .live-big-time.warn { color: var(--warning); }
+        #clm-container .live-big-time.over { color: var(--bad); }
+        #clm-container .live-big-time.chair { color: var(--chair); }
+        #clm-container .live-clock-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+        #clm-container .live-clock-label {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-size: 10px;
+        }
+        #clm-container .vgauge-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            height: 82px;
+            flex-shrink: 0;
+        }
+        #clm-container .vgauge-track {
+            position: relative;
+            width: 20px;
+            height: 82px;
+            border-radius: 999px;
+            background: var(--rail-bg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: flex-end;
+        }
+        #clm-container .vgauge-fill {
+            width: 100%;
+            height: 0%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: height 0.4s ease, background-color 0.25s ease;
+        }
+        #clm-container .vgauge-ref {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1.5px dashed rgba(255,255,255,0.9);
+            display: none;
+            pointer-events: none;
+        }
+        #clm-container:not([data-theme="dark"]) .vgauge-ref { border-top-color: rgba(15,23,42,0.7); }
+        #clm-container .vgauge-ref-label {
+            position: absolute;
+            right: 24px;
+            transform: translateY(-50%);
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--chair-text);
+            background: var(--chair-soft);
+            padding: 1px 4px;
+            border-radius: 4px;
+            display: none;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Middle/Lower Stack: Primary Pill Action + Minimal Stats Card */
+        #clm-container .live-lower-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #clm-container .live-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        #clm-container .live-actions .btn {
+            width: 100%;
+            min-height: 46px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 10px 16px;
+        }
+        #clm-container .live-actions .btn.secondary-act {
+            min-height: 36px;
+            font-size: 12px;
+        }
+
+        #clm-container .live-stats-card {
+            background: var(--block-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #clm-container .live-stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            text-align: center;
+        }
+        #clm-container .live-mini-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 2px;
+            border-radius: 8px;
+            min-width: 0;
+        }
+        #clm-container .live-mini-stat.chair-trigger {
+            cursor: pointer;
+            border: 0;
+            background: transparent;
+            font-family: inherit;
+            transition: background-color 0.15s;
+        }
+        #clm-container .live-mini-stat.chair-trigger:hover {
+            background: var(--chair-soft);
+        }
+        #clm-container .live-stat-label {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+        }
+        #clm-container .live-stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 3px;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        #clm-container .live-stat-val.pace-ok { color: var(--ok); }
+        #clm-container .live-stat-val.pace-bad { color: var(--bad); }
+        #clm-container .live-stat-val.chair-val { color: var(--chair-text); }
+        #clm-container .live-upnext-row {
+            border-top: 1px solid var(--border);
+            padding-top: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: var(--muted);
+            text-align: center;
+            flex-wrap: wrap;
+        }
+        #clm-container .live-upnext-name {
+            color: var(--text);
+            font-weight: 700;
+        }
+        #clm-container .live-upnext-dur {
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            color: var(--muted);
+        }
+
+        /* Collapsible Chairman Breakdown Drawer (uncluttered by default, 1 tap to view) */
+        #clm-container .live-chair-drawer {
+            grid-column: 1 / -1;
+            background: var(--block-bg);
+            border: 1px solid var(--chair-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+        #clm-container .live-chair-drawer summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--chair-text);
+            user-select: none;
+        }
+        #clm-container .live-chair-drawer summary::-webkit-details-marker { display: none; }
+        #clm-container .live-chair-drawer summary::after {
+            content: "▾";
+            font-size: 12px;
+            opacity: 0.8;
+            transition: transform 0.15s;
+        }
+        #clm-container .live-chair-drawer[open] summary::after {
+            transform: rotate(180deg);
+        }
+        #clm-container .live-chair-drawer-meta {
+            margin-left: auto;
+            margin-right: 4px;
+            font-variant-numeric: tabular-nums;
+            opacity: 0.9;
+        }
+        #clm-container .live-chair-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--chair-border);
+        }
+        #clm-container .live-chair-chip {
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 3px 7px;
+            border-radius: 4px;
+            background: var(--chair-soft);
+            border: 1px solid var(--chair-border);
+            color: var(--chair-text);
+            font-variant-numeric: tabular-nums;
+        }
+        #clm-container .live-chair-chip.live {
+            background: var(--chair);
+            color: #ffffff;
+            border-color: var(--chair);
+        }
+
+        @media (max-width: 400px) {
+            #clm-container .live-shell {
+                grid-template-columns: 64px minmax(0, 1fr);
+                gap: 8px;
+            }
+            #clm-container .rail-ruler-and-bar {
+                grid-template-columns: 32px 22px;
+                gap: 6px;
+                min-height: 390px;
+            }
+            #clm-container .rail-tick { font-size: 9px; }
+            #clm-container .live-hero-card { padding: 12px; }
+            #clm-container .live-title { font-size: 18px; }
+            #clm-container .live-big-time { font-size: 38px; }
+            #clm-container .live-stat-val { font-size: 14.5px; }
+            #clm-container .live-actions .btn { min-height: 42px; font-size: 13px; }
+        }
 
         /* --- 4. Scoped CSS for CBS Timing Assist --- */
         #cbs-container {
@@ -265,6 +873,9 @@
         #cbs-container .warning strong { color: var(--color-warning-strong); }
         #cbs-container .success { color: var(--color-success-text); font-weight: bold; margin-top: 15px; padding: 10px; border: 1px solid var(--color-success-border); background-color: var(--color-success-bg); border-radius: 5px; display: inline-block; }
         #cbs-container .success strong { color: var(--color-success-strong); }
+        #cbs-container .cbs-step { display: flex; align-items: stretch; gap: 4px; }
+        #cbs-container .cbs-step input { flex: 1 1 auto; min-width: 0; text-align: center; }
+        #cbs-container .cbs-step .qty-btn { flex-shrink: 0; width: 34px; height: auto; min-height: 38px; }
         @media (max-width: 480px) { #cbs-container .container { padding: 0; } #cbs-container h1 { font-size: 1.6em; } #cbs-container .panel, #cbs-container .schedule-block { padding: 14px; } #cbs-container .seg-controls { justify-content: flex-start; } }
 
 
@@ -300,7 +911,11 @@
         #presentation-timer summary { cursor:pointer; font-weight:600; }
         #presentation-timer input:focus { outline:2px solid rgba(59,121,221,.2); border-color:var(--pt-accent); }
         #presentation-timer .pt-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-        #presentation-timer .pt-section-row { display:grid; grid-template-columns:minmax(0,1fr) 110px 64px 38px; gap:10px; align-items:end; padding:12px 0; border-bottom:1px solid var(--pt-border); }
+        #presentation-timer .pt-section-row { display:grid; grid-template-columns:minmax(0,1fr) 150px 64px 38px; gap:10px; align-items:end; padding:12px 0; border-bottom:1px solid var(--pt-border); }
+        #presentation-timer .pt-step { display:flex; align-items:stretch; gap:4px; }
+        #presentation-timer .pt-step input { flex:1 1 auto; min-width:0; text-align:center; }
+        #presentation-timer .pt-step-btn { border:1px solid var(--pt-border); background:var(--pt-panel); color:var(--pt-text); border-radius:8px; min-width:30px; padding:0 6px; font-weight:700; font-size:1rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+        #presentation-timer .pt-step-btn:hover { background:var(--pt-soft); }
         #presentation-timer .pt-section-row:last-child { border-bottom:0; }
         #presentation-timer .pt-section-row .pt-color-dot { width:10px; height:10px; display:inline-block; border-radius:50%; margin-right:7px; }
         #presentation-timer .pt-section-row .pt-color-input { width:100%; height:39px; min-height:39px; padding:4px; cursor:pointer; border-radius:8px; }
@@ -349,8 +964,9 @@
         }
         @media(max-width:430px) {
             #presentation-timer .pt-grid { grid-template-columns:1fr; }
-            #presentation-timer .pt-section-row { grid-template-columns:minmax(0,1fr) 78px 52px 32px; gap:6px; }
-            #presentation-timer .pt-section-row input { padding:9px 7px; }
+            #presentation-timer .pt-section-row { grid-template-columns:minmax(0,1fr) 118px 46px 32px; gap:5px; }
+            #presentation-timer .pt-section-row input { padding:9px 5px; }
+            #presentation-timer .pt-step-btn { min-width:24px; padding:0 4px; }
             #presentation-timer .pt-mode button { padding:8px 9px; font-size:.85rem; }
         }
 
@@ -392,9 +1008,9 @@
                 </div>
                 <div class="input-group common-inputs">
                     <div class="input-pair"><label for="paragraphs">Number of Paragraphs:</label><input id="paragraphs" min="1" onchange="wttp_generateReadingCalcTable(); wttp_calculateReadingTimes();" required="" type="number" value="17"/></div>
-                    <div class="input-pair" id="totalAudioInputPair"><label for="totalAudioDuration">Total Audio Length (MM:SS):</label><input id="totalAudioDuration" maxlength="5" onchange="wttp_calculateReadingTimes()" oninput="wttp_formatTime(this)" placeholder="e.g., 58:15" type="text"/></div>
-                    <div class="input-pair"><label for="defaultAnswerTime">Default Audience Comment Time (minutes):</label><input id="defaultAnswerTime" min="0" onchange="wttp_updateSchedule()" required="" step="0.5" type="number" value="2"/></div>
-                    <div class="input-pair"><label for="reviewAnswerTime">Review Question Answer Time (minutes):</label><input id="reviewAnswerTime" min="0" onchange="wttp_updateSchedule()" required="" step="0.5" type="number" value="2"/></div>
+                    <div class="input-pair" id="totalAudioInputPair"><label for="totalAudioDuration">Total Audio Length (MM:SS):</label><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('totalAudioDuration', -30, 'reading')" aria-label="Decrease total audio length by 30 seconds">−</button><input id="totalAudioDuration" maxlength="5" onchange="wttp_calculateReadingTimes()" oninput="wttp_formatTime(this)" placeholder="e.g., 58:15" type="text"/><button type="button" class="step-btn" onclick="wttp_stepMMSS('totalAudioDuration', 30, 'reading')" aria-label="Increase total audio length by 30 seconds">+</button></div></div>
+                    <div class="input-pair"><label for="defaultAnswerTime">Default Audience Comment Time (minutes):</label><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepNumber('defaultAnswerTime', -0.5)" aria-label="Decrease default comment time by 30 seconds">−</button><input id="defaultAnswerTime" min="0" onchange="wttp_updateSchedule()" required="" step="0.5" type="number" value="2"/><button type="button" class="step-btn" onclick="wttp_stepNumber('defaultAnswerTime', 0.5)" aria-label="Increase default comment time by 30 seconds">+</button></div></div>
+                    <div class="input-pair"><label for="reviewAnswerTime">Review Question Answer Time (minutes):</label><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepNumber('reviewAnswerTime', -0.5)" aria-label="Decrease review question time by 30 seconds">−</button><input id="reviewAnswerTime" min="0" onchange="wttp_updateSchedule()" required="" step="0.5" type="number" value="2"/><button type="button" class="step-btn" onclick="wttp_stepNumber('reviewAnswerTime', 0.5)" aria-label="Increase review question time by 30 seconds">+</button></div></div>
                 </div>
                 <p id="avgTimeResult" style="font-style: italic; color: var(--color-primary); margin: 0 0 20px 0;"></p>
                 
@@ -412,11 +1028,12 @@
             <div class="step-two">
                 <h2>Step 2: Generate and Adjust Full Meeting Schedule</h2>
                 <div class="input-group common-inputs">
-                    <div class="input-pair"><label for="startTime">Meeting Start Time:</label><input id="startTime" onchange="wttp_updateSchedule()" required="" type="time" value="14:40"/></div>
-                    <div class="input-pair"><label for="finishTime">Meeting Finish Time:</label><input id="finishTime" onchange="wttp_updateSchedule()" type="time" value="15:40"/></div>
+                    <div class="input-pair"><label for="startTime">Meeting Start Time:</label><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepClock('startTime', -1)" aria-label="Decrease meeting start time by 1 minute">−</button><input id="startTime" onchange="wttp_updateSchedule()" required="" type="time" value="14:40"/><button type="button" class="step-btn" onclick="wttp_stepClock('startTime', 1)" aria-label="Increase meeting start time by 1 minute">+</button></div></div>
+                    <div class="input-pair"><label for="finishTime">Meeting Finish Time:</label><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepClock('finishTime', -1)" aria-label="Decrease meeting finish time by 1 minute">−</button><input id="finishTime" onchange="wttp_updateSchedule()" type="time" value="15:40"/><button type="button" class="step-btn" onclick="wttp_stepClock('finishTime', 1)" aria-label="Increase meeting finish time by 1 minute">+</button></div></div>
                 </div>
                 <button onclick="wttp_calculateFullSchedule()">Generate/Update Full Schedule</button>
                 <button class="print-button" onclick="wttp_printSchedule()">Print Schedule</button>
+                <button class="send-pt-button" onclick="wttp_sendToPresentationTimer()">Send to Presentation Timer</button>
                 <div class="results-section">
                     <h2>Calculated Schedule</h2><p style="font-size: 0.95em; color: var(--color-text-header); margin-top: -10px; margin-bottom: 15px;">Note: Answer end times and final meeting time are rounded to the nearest minute (>30s rounds up, else down).</p>
                     <div id="scheduleTable"><p>First, calculate reading times (Step 1), then click "Generate/Update Full Schedule".</p></div>
@@ -434,48 +1051,163 @@
                     <span id="themeIcon" class="material-symbols-outlined">light_mode</span>
                 </button>
             </div>
-            <p class="lead-description">Use the buttons to record the actual start and end times for each segment. The tracker calculates the duration and overtime/under time. Edit targets as needed; use Start/End buttons to capture exact times.</p>
+            <p class="lead-description">Record Start and Stop times. Adjust target times as needed.</p>
 
-            <section class="grid">
+            <div class="clm-subtabs" role="tablist" aria-label="CLM views">
+                <button id="clmTabTracker" class="clm-subtab active" type="button" role="tab" aria-selected="true">Tracker</button>
+                <button id="clmTabLive" class="clm-subtab" type="button" role="tab" aria-selected="false">Live Display</button>
+            </div>
+
+            <section id="clmTrackerView" class="grid">
                 <div class="panel config-panel">
-                    <fieldset class="grid">
-                        <legend>MEETING CONFIGURATION</legend>
-                        <div class="row row-2">
-                            <div><label for="meetingStart">Meeting Start Time (Clock):</label><input id="meetingStart" type="time" value="19:30" /></div>
-                            <div><label for="meetingEnd">Target Meeting End Time:</label><input id="meetingEnd" type="time" readonly /></div>
+                    <fieldset>
+                        <div class="block-title">MEETING CONFIGURATION</div>
+                        <div class="cfg">
+                            <div class="cfgitem">
+                                <label for="meetingStart">Meeting Start</label>
+                                <div class="step clock-step">
+                                    <button type="button" class="step-btn" id="meetingStartDec" aria-label="Decrease meeting start time by 1 minute">−</button>
+                                    <input id="meetingStart" type="time" value="19:30" />
+                                    <button type="button" class="step-btn" id="meetingStartInc" aria-label="Increase meeting start time by 1 minute">+</button>
+                                </div>
+                            </div>
+                            <div class="cfgitem">
+                                <label for="meetingEnd">Target End</label>
+                                <input id="meetingEnd" class="end-field" type="time" readonly />
+                            </div>
+                            <div class="cfgitem">
+                                <label>Live Clock</label>
+                                <div id="liveClock" class="clock">--:--:--</div>
+                            </div>
+                            <div class="cfgitem share-wrap">
+                                <button id="resetAllTimersBtn" class="btn ghost" type="button" title="Reset all timers without changing meeting time"><span class="material-symbols-outlined">restart_alt</span> Reset Timers</button>
+                                <button id="generateReportBtn" class="btn primary" type="button"><span class="material-symbols-outlined">share</span> Share</button>
+                            </div>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; padding-bottom: 2px;">
-                            <div><label>Live Clock (HH:MM:SS):</label><div id="liveClock" class="clock" style="font-size: 1.15em; line-height: 1;">--:--:--</div></div>
-                            <button id="generateReportBtn" class="btn primary" type="button"><span class="material-symbols-outlined">share</span> Share</button>
+                        <div id="clmChairmanSummaryBar" class="chairman-summary-bar">
+                            <span class="chairman-summary-left">
+                                <span id="clmChairmanDot" class="chair-dot"></span>
+                                <span id="clmChairmanSummaryText">Chairman Total: 00:00 (0 transitions)</span>
+                            </span>
+                            <button id="clmStopChairmanTrackerBtn" class="btn ghost" type="button" style="display:none; min-height:21px; padding:2px 7px; font-size:11px;">Stop Chairman</button>
                         </div>
                     </fieldset>
                 </div>
-                <div class="schedule-block panel config-panel">
-                    <h3 style="margin-top:0;">MEETING START</h3>
+                <div class="schedule-block panel">
+                    <h3 class="block-title">MEETING START</h3>
                     <div id="schedule-m-top" class="schedule"></div>
                 </div>
                 <div class="schedule-block block-a">
-                    <h3 style="margin-top:0;">TREASURES FROM GOD'S WORD</h3>
+                    <h3 class="block-title">TREASURES FROM GOD'S WORD</h3>
                     <div id="schedule-a" class="schedule"></div>
                 </div>
                 <div class="schedule-block block-b">
-                    <h3 style="margin-top:0; margin-bottom: 8px;">APPLY YOURSELF TO THE MINISTRY</h3>
+                    <h3 class="block-title">APPLY YOURSELF TO THE MINISTRY</h3>
                     <div id="schedule-b" class="schedule"></div>
-                    <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                    <div class="block-bottom">
                         <button id="addSegB" class="btn primary" type="button" data-block="B">Add Part</button>
                     </div>
                 </div>
                 <div class="schedule-block block-c">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <h3 style="margin: 0;">LIVING AS CHRISTIANS</h3>
+                    <div class="block-heading">
+                        <h3>LIVING AS CHRISTIANS</h3>
                         <button id="addSegC" class="btn primary" type="button" data-block="C">Add Part</button>
                     </div>
                     <div id="schedule-c" class="schedule"></div>
-                    <div class="hint" style="margin-top:10px"></div>
+                    <div class="hint" style="margin-top:4px"></div>
                 </div>
-                <div class="schedule-block panel config-panel">
-                    <h3 style="margin-top:0;">MEETING CONCLUSION</h3>
+                <div class="schedule-block panel">
+                    <h3 class="block-title">MEETING CONCLUSION</h3>
                     <div id="schedule-m-bottom" class="schedule"></div>
+                </div>
+            </section>
+
+            <section id="clmLiveView" class="clm-live-view" style="display: none;">
+                <div id="clmLiveStage" class="live-shell">
+                    <!-- Left: Option B Slim Pure-Color Proportional Bar + Clock Ruler -->
+                    <aside class="live-rail-panel" aria-label="Proportional vertical meeting timeline">
+                        <div class="rail-ruler-and-bar">
+                            <div id="clmRailRuler" class="rail-ruler" aria-hidden="true"></div>
+                            <div class="rail-bar-wrap">
+                                <div id="clmRailTrack" class="rail-track"></div>
+                                <div id="clmRailPlanMarker" class="rail-marker-line plan" style="top: 0%;"><span class="rail-marker-tag">Plan</span></div>
+                                <div id="clmRailActMarker" class="rail-marker-line act" style="top: 0%;"><span id="clmRailActTag" class="rail-marker-tag">Act</span></div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Right: Option B Hero Card + Primary Pill Action + Minimal Stats Card -->
+                    <div class="live-cards-panel">
+                        <div class="live-hero-card">
+                            <div class="live-top">
+                                <span id="clmLiveSecPill" class="live-sec-pill">CLM MEETING</span>
+                                <span id="clmLiveStatusPill" class="live-status-pill">READY · --:--:--</span>
+                            </div>
+                            <h2 id="clmLiveTitle" class="live-title">Ready to Start</h2>
+                            <p id="clmLiveSubtitle" class="live-subtitle">Tap Start below or start any part in the Tracker tab.</p>
+
+                            <div class="live-hero-meter">
+                                <div class="live-clock-col">
+                                    <div id="clmLiveBigTime" class="live-big-time">00:00</div>
+                                    <div class="live-clock-meta-row">
+                                        <span id="clmLiveClockLabel" class="live-clock-label">Remaining</span>
+                                        <span id="clmLiveClockMeta">00:00 / 00:00</span>
+                                        <span id="clmGaugePct" style="display:none;">0%</span>
+                                    </div>
+                                </div>
+                                <div class="vgauge-wrap">
+                                    <span id="clmGaugeRefLabel" class="vgauge-ref-label" style="bottom: 66%;">1:00</span>
+                                    <div class="vgauge-track">
+                                        <div id="clmGaugeFill" class="vgauge-fill"></div>
+                                        <div id="clmGaugeRef" class="vgauge-ref" style="bottom: 66%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="live-lower-stack">
+                            <div class="live-actions">
+                                <button id="clmLivePrimaryBtn" class="btn ok" type="button">Start First Part</button>
+                                <button id="clmLiveSecondaryBtn" class="btn ghost secondary-act" type="button" style="display:none;">Stop Chairman</button>
+                            </div>
+
+                            <div class="live-stats-card">
+                                <div class="live-stats-strip">
+                                    <div class="live-mini-stat">
+                                        <div class="live-stat-label">End</div>
+                                        <div id="clmStatProjEnd" class="live-stat-val">--:--</div>
+                                        <div id="clmStatTargetEnd" style="display:none;"></div>
+                                    </div>
+                                    <div class="live-mini-stat">
+                                        <div class="live-stat-label">Pace</div>
+                                        <div id="clmStatVariance" class="live-stat-val">00:00</div>
+                                        <div id="clmStatVarianceSub" style="display:none;"></div>
+                                    </div>
+                                    <button type="button" class="live-mini-stat chair-trigger" title="Tap to open Chairman breakdown" onclick="var d=document.getElementById('clmChairDetails'); if(d) d.open=!d.open;">
+                                        <div class="live-stat-label">Chair ▾</div>
+                                        <div id="clmStatChairTotal" class="live-stat-val chair-val">00:00</div>
+                                        <div id="clmStatChairSub" style="display:none;"></div>
+                                    </button>
+                                </div>
+                                <div class="live-upnext-row">
+                                    <span>Up Next:</span>
+                                    <span id="clmStatUpNext" class="live-upnext-name">—</span>
+                                    <span id="clmStatUpNextSub" class="live-upnext-dur"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Chairman Breakdown Drawer (1 tap from Chair stat or bar below) -->
+                    <details id="clmChairDetails" class="live-chair-drawer">
+                        <summary>
+                            <span>Chairman Breakdown</span>
+                            <span id="clmLiveChairLogTotal" class="live-chair-drawer-meta">00:00</span>
+                        </summary>
+                        <div id="clmLiveChairChips" class="live-chair-chips">
+                            <span class="hint">No Chairman transitions recorded yet. Stopping a part automatically starts Chairman timing until the next part begins.</span>
+                        </div>
+                    </details>
                 </div>
             </section>
         </div>
@@ -487,18 +1219,30 @@
                     <div class="seg-meta">
                         <span class="pill target-time" data-target-start-time>--:--</span>
                         <span class="pill" data-variance>Δ 00:00</span>
-                        <button class="btn-icon" data-reset type="button" title="Reset segment timer"><span class="material-symbols-outlined">refresh</span></button>
-                        <button class="btn-icon" data-delete type="button" style="display:none;" title="Delete segment"><span class="material-symbols-outlined">delete</span></button>
+                        <button class="btn-icon" data-reset type="button" title="Reset segment timer" aria-label="Reset segment timer"><span class="material-symbols-outlined">refresh</span></button>
+                        <button class="btn-icon" data-delete type="button" style="display:none;" title="Delete segment" aria-label="Delete segment"><span class="material-symbols-outlined">close</span></button>
                     </div>
                 </div>
                 <div class="seg-grid">
-                    <div class="target-duration-group">
-                        <div class="time-control-buttons" style="gap: 6px;"><label>Target Time</label><label>Actual Time</label></div>
-                        <div class="time-control-buttons" style="gap: 6px;"><input type="text" data-target inputmode="numeric" placeholder="05:00" maxlength="5" /><input type="text" data-actual-duration readonly style="width: 100%;" /></div>
+                    <div>
+                        <label>Target</label>
+                        <div class="step">
+                            <button type="button" class="step-btn" data-target-dec aria-label="Decrease target time by 1 minute">−</button>
+                            <input type="text" data-target inputmode="numeric" placeholder="05:00" maxlength="5" />
+                            <button type="button" class="step-btn" data-target-inc aria-label="Increase target time by 1 minute">+</button>
+                        </div>
                     </div>
-                    <div class="time-control-group">
-                        <div class="time-control-buttons" style="gap: 6px;"><button class="btn ok" data-start-now type="button">Start</button><button class="btn warn" data-end-now type="button">End</button></div>
-                        <div class="time-control-buttons" style="gap: 6px;"><input type="text" data-start readonly style="width: 100%;" placeholder="--:--:--" /><input type="text" data-end readonly style="width: 100%;" placeholder="--:--:--" /></div>
+                    <div>
+                        <label>Actual</label>
+                        <input type="text" class="actual-field" data-actual-duration readonly />
+                    </div>
+                    <div class="col-btn-stamp">
+                        <button class="btn ok" data-start-now type="button">Start</button>
+                        <input type="text" class="stamp" data-start readonly placeholder="--:--:--" />
+                    </div>
+                    <div class="col-btn-stamp">
+                        <button class="btn warn" data-end-now type="button">Stop</button>
+                        <input type="text" class="stamp" data-end readonly placeholder="--:--:--" />
                     </div>
                 </div>
             </div>
@@ -507,7 +1251,7 @@
         <div id="resetConfirmationModal" class="modal-overlay" style="display: none;">
             <div class="modal-content">
                 <h3>Confirm Reset</h3>
-                <p>Are you sure you want to reset the timer for this part? The recorded start and end times will be lost.</p>
+                <p id="resetModalMessage">Are you sure you want to reset the timer for this part? The recorded start and end times will be lost.</p>
                 <div class="modal-buttons">
                     <button id="cancelResetBtn" class="btn ghost">Cancel</button>
                     <button id="confirmResetBtn" class="btn warn">Yes, Reset</button>
@@ -549,6 +1293,10 @@
                             <input type="checkbox" id="shareOverallVariance" checked>
                             <label for="shareOverallVariance">Overall Meeting Variance</label>
                         </div>
+                        <div class="option">
+                            <input type="checkbox" id="shareChairman" checked>
+                            <label for="shareChairman">Chairman Transitions &amp; Total</label>
+                        </div>
                     </fieldset>
                 </div>
                 <div class="modal-buttons">
@@ -571,10 +1319,10 @@
 
             <div class="panel config-panel">
                 <div class="row-4">
-                    <div><label for="cbsStudyStart">Study Start Time:</label><input id="cbsStudyStart" type="time" value="19:30"></div>
-                    <div><label for="cbsStudyStop">Study Stop Time (Target):</label><input id="cbsStudyStop" type="time" value="20:00"></div>
-                    <div><label for="cbsCutdown">CBS Cutdown +/- (min):</label><input id="cbsCutdown" type="number" step="1" value="0"></div>
-                    <div><label for="cbsReadingLength">Reading Length (MM:SS):</label><input id="cbsReadingLength" type="text" maxlength="5" value="03:00" placeholder="e.g., 03:00"></div>
+                    <div><label for="cbsStudyStart">Study Start Time:</label><div class="cbs-step"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepClock('cbsStudyStart', -1)" aria-label="Decrease study start time by 1 minute">−</button><input id="cbsStudyStart" type="time" value="19:30"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepClock('cbsStudyStart', 1)" aria-label="Increase study start time by 1 minute">+</button></div></div>
+                    <div><label for="cbsStudyStop">Study Stop Time (Target):</label><div class="cbs-step"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepClock('cbsStudyStop', -1)" aria-label="Decrease study stop time by 1 minute">−</button><input id="cbsStudyStop" type="time" value="20:00"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepClock('cbsStudyStop', 1)" aria-label="Increase study stop time by 1 minute">+</button></div></div>
+                    <div><label for="cbsCutdown">CBS Cutdown +/- (min):</label><div class="cbs-step"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepNumber('cbsCutdown', -1)" aria-label="Decrease cutdown by 1 minute">−</button><input id="cbsCutdown" type="number" step="1" value="0"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepNumber('cbsCutdown', 1)" aria-label="Increase cutdown by 1 minute">+</button></div></div>
+                    <div><label for="cbsReadingLength">Reading Length (MM:SS):</label><div class="cbs-step"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepMMSS('cbsReadingLength', -30)" aria-label="Decrease reading length by 30 seconds">−</button><input id="cbsReadingLength" type="text" maxlength="5" value="03:00" placeholder="e.g., 03:00"><button type="button" class="btn ghost qty-btn" onclick="cbs_stepMMSS('cbsReadingLength', 30)" aria-label="Increase reading length by 30 seconds">+</button></div></div>
                 </div>
                 <button class="btn primary" id="cbsCalculateBtn" type="button">Calculate Schedule</button>
             </div>
@@ -668,7 +1416,7 @@
           <h2>Set up this presentation</h2>
           <div class="pt-grid">
             <div><label for="ptTalkName">Talk title</label><input id="ptTalkName" type="text" placeholder="e.g. Community presentation"></div>
-            <div><label for="ptStartTime">Planned start time</label><div style="display:flex;gap:8px;align-items:stretch;"><input id="ptStartTime" type="time" required oninput="ptStartTimeEdited()"><button type="button" class="pt-btn" onclick="ptUseNow()" title="Follow the current time and start exactly when you press Start">Now</button></div><div class="pt-muted pt-small" style="margin-top:5px;">Left on “Now”, the timer starts the moment you press Start. If you choose an earlier time, the timer catches up to it.</div></div>
+            <div><label for="ptStartTime">Planned start time</label><div style="display:flex;gap:8px;align-items:stretch;"><div class="pt-step" style="flex:1 1 auto;"><button type="button" class="pt-step-btn" onclick="ptStepStartTime(-1)" aria-label="Decrease planned start time by 1 minute">−</button><input id="ptStartTime" type="time" required oninput="ptStartTimeEdited()"><button type="button" class="pt-step-btn" onclick="ptStepStartTime(1)" aria-label="Increase planned start time by 1 minute">+</button></div><button type="button" class="pt-btn" onclick="ptUseNow()" title="Follow the current time and start exactly when you press Start">Now</button></div><div class="pt-muted pt-small" style="margin-top:5px;">Left on “Now”, the timer starts the moment you press Start. If you choose an earlier time, the timer catches up to it.</div></div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px;flex-wrap:wrap;">
             <h2 style="margin:0;">Sections</h2><span class="pt-muted pt-small" id="ptTotalDuration">Total: 0 minutes</span>
@@ -712,7 +1460,56 @@
             window.location.href = url.toString();
         }
 
+        // Shared screen wake lock: retain it while any live timer needs it.
+        const timerWakeLock = (() => {
+            const active = new Set();
+            let sentinel = null;
+            let pending = false;
+
+            async function acquire() {
+                if (!active.size || sentinel || pending || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+                pending = true;
+                try {
+                    const lock = await navigator.wakeLock.request('screen');
+                    if (!active.size || document.visibilityState !== 'visible') {
+                        try { await lock.release(); } catch (_) {}
+                    } else {
+                        sentinel = lock;
+                        lock.addEventListener('release', () => { if (sentinel === lock) sentinel = null; });
+                    }
+                } catch (_) {
+                    // The browser or device may deny the request.
+                } finally {
+                    pending = false;
+                }
+            }
+            function releaseIfUnused() {
+                if (active.size || !sentinel) return;
+                const lock = sentinel;
+                sentinel = null;
+                try { lock.release().catch(() => {}); } catch (_) {}
+            }
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') acquire();
+            });
+            return {
+                start(owner) { active.add(owner); acquire(); },
+                stop(owner) { active.delete(owner); releaseIfUnused(); }
+            };
+        })();
+
         // --- 1. Tab Switching Logic ---
+        function syncPageBackground() {
+            const visible = Array.from(document.querySelectorAll('.tab-content')).find(el => getComputedStyle(el).display !== 'none');
+            if (!visible) return;
+            const bg = getComputedStyle(visible).backgroundColor;
+            if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+                document.documentElement.style.backgroundColor = bg;
+                document.body.style.backgroundColor = bg;
+            }
+        }
+        window.syncPageBackground = syncPageBackground;
+
         function openTab(tabId, button) {
             const contents = document.querySelectorAll('.tab-content');
             contents.forEach(content => content.style.display = 'none');
@@ -720,6 +1517,7 @@
             links.forEach(link => link.classList.remove('active'));
             if (button) button.classList.add('active');
             document.getElementById(tabId).style.display = 'block';
+            syncPageBackground();
         }
 
         // --- 2. Scoped JavaScript for Watchtower Timing Planner ---
@@ -754,12 +1552,12 @@
                 if (isManualMode) {
                     manualInputs.style.display = 'block';
                     totalAudioInputPair.style.display = 'none';
-                    modeLabel.textContent = 'Switch to Manual Time Entry (MM:SS)';
+                    modeLabel.textContent = 'Switch to Automatic Time Division';
                     wttp_generateReadingCalcTable();
                 } else {
                     manualInputs.style.display = 'none';
                     totalAudioInputPair.style.display = 'flex';
-                    modeLabel.textContent = 'Switch to Automatic Time Division';
+                    modeLabel.textContent = 'Switch to Manual Time Entry (MM:SS)';
                     document.getElementById('avgTimeResult').textContent = '';
                 }
                 wttp_calculateReadingTimes();
@@ -836,7 +1634,7 @@
                     const hasZero = localStorage.getItem(`hasZero_${i}`) === 'true';
                     const styleStr = hasZero ? 'background-color: #f8d7da; color: #721c24; border-color: #f5c6cb;' : '';
                     
-                    html += `<tr id="calcRow_${i}"><td>${i}</td><td><input type="text" id="start_${i}" placeholder="e.g., 01:30" maxlength="5" oninput="wttp_formatTime(this)"></td><td><input type="text" id="end_${i}" placeholder="e.g., 03:15" maxlength="5" oninput="wttp_formatTime(this)"></td><td><input type="number" id="calculatedTime_${i}" value="${existingTime}" step="1" readonly style="${styleStr}"></td></tr>`;
+                    html += `<tr id="calcRow_${i}"><td>${i}</td><td><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('start_${i}', -30, 'reading')" aria-label="Decrease start time by 30 seconds">−</button><input type="text" id="start_${i}" placeholder="e.g., 01:30" maxlength="5" oninput="wttp_formatTime(this)"><button type="button" class="step-btn" onclick="wttp_stepMMSS('start_${i}', 30, 'reading')" aria-label="Increase start time by 30 seconds">+</button></div></td><td><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('end_${i}', -30, 'reading')" aria-label="Decrease end time by 30 seconds">−</button><input type="text" id="end_${i}" placeholder="e.g., 03:15" maxlength="5" oninput="wttp_formatTime(this)"><button type="button" class="step-btn" onclick="wttp_stepMMSS('end_${i}', 30, 'reading')" aria-label="Increase end time by 30 seconds">+</button></div></td><td><input type="number" id="calculatedTime_${i}" value="${existingTime}" step="1" readonly style="${styleStr}"></td></tr>`;
                 }
                 html += `</tbody>`;
                 table.innerHTML = html;
@@ -1066,7 +1864,7 @@
                 
                 const existingOpeningCommentsInput = document.getElementById('sch_opening_comments');
                 const openingCommentsValue = existingOpeningCommentsInput ? existingOpeningCommentsInput.value : '01:30';
-                html += `<tr style="background-color: var(--color-table-row-even); font-weight: 600;"><td>Opening Comments</td><td>--</td><td><input type="text" id="sch_opening_comments" value="${openingCommentsValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()"></td><td id="start_time_opening"></td><td>--</td><td id="end_time_opening"></td></tr>`;
+                html += `<tr style="background-color: var(--color-table-row-even); font-weight: 600;"><td>Opening Comments</td><td>--</td><td><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_opening_comments', -30, 'schedule')" aria-label="Decrease opening comments by 30 seconds">−</button><input type="text" id="sch_opening_comments" value="${openingCommentsValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_opening_comments', 30, 'schedule')" aria-label="Increase opening comments by 30 seconds">+</button></div></td><td id="start_time_opening"></td><td>--</td><td id="end_time_opening"></td></tr>`;
                 
                 for (let i = 1; i <= numParagraphs; i++) {
                     const calculatedReadingTimeSecs = parseFloat(localStorage.getItem(`readingTime_${i}`)) || 0;
@@ -1078,14 +1876,14 @@
                     
                     const styleStr = (hasZero || calculatedReadingTimeSecs === 0) ? 'background-color: #f8d7da; color: #721c24; border-color: #f5c6cb;' : '';
 
-                    html += `<tr><td>Paragraph ${i}</td><td><input type="text" id="sch_reading_${i}" value="${readingValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()" style="${styleStr}"></td><td><input type="text" id="sch_answer_${i}" value="${answerValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()"></td><td id="start_time_${i}"></td><td id="read_end_time_${i}"></td><td id="answer_end_time_${i}"></td></tr>`;
+                    html += `<tr><td>Paragraph ${i}</td><td><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_reading_${i}', -30, 'schedule')" aria-label="Decrease paragraph ${i} reading time by 30 seconds">−</button><input type="text" id="sch_reading_${i}" value="${readingValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()" style="${styleStr}"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_reading_${i}', 30, 'schedule')" aria-label="Increase paragraph ${i} reading time by 30 seconds">+</button></div></td><td><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_answer_${i}', -30, 'schedule')" aria-label="Decrease paragraph ${i} comments time by 30 seconds">−</button><input type="text" id="sch_answer_${i}" value="${answerValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_answer_${i}', 30, 'schedule')" aria-label="Increase paragraph ${i} comments time by 30 seconds">+</button></div></td><td id="start_time_${i}"></td><td id="read_end_time_${i}"></td><td id="answer_end_time_${i}"></td></tr>`;
                 }
                 
                 for (let i = 1; i <= NUM_REVIEW_QUESTIONS; i++) {
                     const itemIndex = `R${i}`;
                     const existingAnswerInput = document.getElementById(`sch_answer_${itemIndex}`);
                     const answerValue = existingAnswerInput ? existingAnswerInput.value : minutesToMMSS(reviewAnswerTime);
-                    html += `<tr class="review-row"><td>Review Question ${i}</td><td><input type="text" id="sch_reading_${itemIndex}" value="00:00" readonly></td><td><input type="text" id="sch_answer_${itemIndex}" value="${answerValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()"></td><td id="start_time_${itemIndex}"></td><td id="read_end_time_${itemIndex}">--</td><td id="answer_end_time_${itemIndex}"></td></tr>`;
+                    html += `<tr class="review-row"><td>Review Question ${i}</td><td><input type="text" id="sch_reading_${itemIndex}" value="00:00" readonly></td><td><div class="step-wrap"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_answer_${itemIndex}', -30, 'schedule')" aria-label="Decrease review question ${i} time by 30 seconds">−</button><input type="text" id="sch_answer_${itemIndex}" value="${answerValue}" maxlength="5" oninput="wttp_formatTime(this)" onchange="wttp_updateSchedule()"><button type="button" class="step-btn" onclick="wttp_stepMMSS('sch_answer_${itemIndex}', 30, 'schedule')" aria-label="Increase review question ${i} time by 30 seconds">+</button></div></td><td id="start_time_${itemIndex}"></td><td id="read_end_time_${itemIndex}">--</td><td id="answer_end_time_${itemIndex}"></td></tr>`;
                 }
                 html += `</tbody></table>`;
                 document.getElementById('scheduleTable').innerHTML = html;
@@ -1169,6 +1967,100 @@
                 durationElement.className = messageClass;
             }
 
+            window.wttp_stepMMSS = function(id, deltaSec, mode) {
+                const input = document.getElementById(id);
+                if (!input) return;
+                let currentSec = mmssToSeconds(input.value);
+                if (isNaN(currentSec)) currentSec = 0;
+                const nextSec = Math.max(0, currentSec + deltaSec);
+                input.value = minutesToMMSS(nextSec / 60);
+                if (mode === 'reading') {
+                    wttp_calculateReadingTimes();
+                } else {
+                    wttp_updateSchedule();
+                }
+            };
+
+            window.wttp_stepNumber = function(id, delta) {
+                const input = document.getElementById(id);
+                if (!input) return;
+                const current = parseFloat(input.value) || 0;
+                const next = Math.max(0, Math.round((current + delta) * 10) / 10);
+                input.value = next;
+                wttp_updateSchedule();
+            };
+
+            window.wttp_stepClock = function(id, deltaMin) {
+                const input = document.getElementById(id);
+                if (!input) return;
+                const currentMins = timeToMinutes(input.value || '00:00');
+                input.value = minutesToTime(currentMins + deltaMin, false);
+                wttp_updateSchedule();
+            };
+
+            window.wttp_sendToPresentationTimer = function() {
+                const openingInput = document.getElementById('sch_opening_comments');
+                const numParagraphs = parseInt(document.getElementById('paragraphs').value, 10) || 0;
+                if (!openingInput || numParagraphs < 1) {
+                    alert('Please generate a Watchtower schedule first before sending it to the Presentation Timer.');
+                    return;
+                }
+
+                const transferred = [];
+                const pushSection = (name, secs) => {
+                    if (secs > 0) {
+                        transferred.push({ name, minutes: Math.round((secs / 60) * 10000) / 10000, seconds: secs });
+                    }
+                };
+
+                const openingSecs = mmssToSeconds(openingInput.value);
+                if (!isNaN(openingSecs) && openingSecs > 0) {
+                    pushSection('Opening Comments', openingSecs);
+                }
+
+                for (let i = 1; i <= numParagraphs; i++) {
+                    const readEl = document.getElementById(`sch_reading_${i}`);
+                    const ansEl = document.getElementById(`sch_answer_${i}`);
+                    const rSecs = readEl ? (mmssToSeconds(readEl.value) || 0) : 0;
+                    const aSecs = ansEl ? (mmssToSeconds(ansEl.value) || 0) : 0;
+                    pushSection(`Paragraph ${i}`, rSecs + aSecs);
+                }
+
+                for (let i = 1; i <= NUM_REVIEW_QUESTIONS; i++) {
+                    const ansEl = document.getElementById(`sch_answer_R${i}`);
+                    const aSecs = ansEl ? (mmssToSeconds(ansEl.value) || 0) : 0;
+                    pushSection(`Review Question ${i}`, aSecs);
+                }
+
+                if (!transferred.length) {
+                    alert('All items in the Watchtower schedule currently have 00:00 duration.');
+                    return;
+                }
+
+                const totalSecs = transferred.reduce((sum, item) => sum + item.seconds, 0);
+                if (totalSecs > 3600) {
+                    alert(`The Watchtower schedule currently totals ${minutesToMMSS(totalSecs / 60)}, which exceeds the 60:00 maximum for Presentation Timer. Please trim the schedule to 60:00 or less before transferring.`);
+                    return;
+                }
+
+                const startTimeStr = document.getElementById('startTime').value || '';
+                const confirmed = confirm(
+                    `Send "${transferred.length} sections (${minutesToMMSS(totalSecs / 60)})" to the Presentation Timer?\n\nThis will replace the current Presentation Timer setup. Your Saved Talks will not be affected.`
+                );
+                if (!confirmed) return;
+
+                if (typeof window.ptLoadExternalTalk === 'function') {
+                    window.ptLoadExternalTalk({
+                        name: 'Watchtower Study',
+                        startTime: startTimeStr,
+                        sections: transferred.map(s => ({ name: s.name, minutes: s.minutes }))
+                    });
+                    const ptTabBtn = document.querySelector('.tab-link[onclick*="presentation-timer"]');
+                    openTab('presentation-timer', ptTabBtn);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
+
             window.wttp_printSchedule = function() {
                 const scheduleTable = document.getElementById('scheduleTable');
                 if (!scheduleTable || scheduleTable.innerHTML.includes('First, calculate reading times')) {
@@ -1206,15 +2098,19 @@
             const formatTo12h = (hms) => { if (!hms) return ''; const parts = hms.split(':'); let [hours, minutes, seconds] = parts.map(Number); if (isNaN(hours) || isNaN(minutes)) return hms; const ampm = hours >= 12 ? 'PM' : 'AM'; hours = hours % 12; hours = hours || 12; let result = `${hours}:${pad(minutes)}`; if (seconds !== undefined && !isNaN(seconds)) { result += `:${pad(seconds)}`; } result += ` ${ampm}`; return result; };
             const formatTo12h_short = (hms) => { if (!hms) return '--:--'; const parts = hms.split(':'); let [hours, minutes] = parts.map(Number); if (isNaN(hours) || isNaN(minutes)) return '--:--'; const ampm = hours >= 12 ? 'PM' : 'AM'; hours = hours % 12; hours = hours || 12; return `${hours}:${pad(minutes)} ${ampm}`; };
             
-            // Updated robust toSec parsing to support math calculations during active typing
+            // Parse MM:SS or 1-2 digit minute values consistently so live typing matches blur formatting
             const toSec = (mmss) => { 
                 if (!mmss) return 0; 
                 const cleanStr = String(mmss).trim().replace(/[^0-9:]/g, '');
+                if (!cleanStr) return 0;
                 const parts = cleanStr.split(':');
                 if (parts.length >= 2) {
                     return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
                 }
-                return parseInt(cleanStr, 10) || 0;
+                if (cleanStr.length >= 3) {
+                    return (parseInt(cleanStr.slice(0, -2), 10) || 0) * 60 + (parseInt(cleanStr.slice(-2), 10) || 0);
+                }
+                return (parseInt(cleanStr, 10) || 0) * 60;
             };
             
             const fromSec = (sec) => { const s = Math.max(0, Math.round(sec)); const m = Math.floor(s / 60); const r = s % 60; return `${pad(m)}:${pad(r)}`; };
@@ -1223,8 +2119,58 @@
             const clmTimeToMinutes = (timeStr) => { if (!timeStr) return 0; const [hours, minutes] = timeStr.split(':').map(Number); return (hours * 60) + (minutes || 0); }
             const clmMinutesToTime = (totalMinutes, use12Hour = true) => { if (isNaN(totalMinutes)) return '--:--'; const totalMinutesSafe = (totalMinutes % (24 * 60) + (24 * 60)) % (24*60); let hours = Math.floor(totalMinutesSafe / 60); const minutes = Math.round(totalMinutesSafe % 60); if (use12Hour) { const ampm = hours >= 12 ? 'PM' : 'AM'; hours = hours % 12; hours = hours || 12; return `${hours}:${pad(minutes)} ${ampm}`; } else { return `${pad(hours)}:${pad(minutes)}`; } }
 
-            const state = { cfg: { start: '19:30', end: '21:10' }, segments: [] };
-            const els = { liveClock: $('#liveClock'), scheduleA: $('#schedule-a'), scheduleB: $('#schedule-b'), scheduleC: $('#schedule-c'), scheduleM_top: $('#schedule-m-top'), scheduleM_bottom: $('#schedule-m-bottom'), meetingStart: $('#meetingStart'), meetingEnd: $('#meetingEnd'), themeBtn: $('#themeBtn'), themeIcon: $('#themeIcon'), generateReportBtn: $('#generateReportBtn'), resetModal: $('#resetConfirmationModal'), confirmResetBtn: $('#confirmResetBtn'), cancelResetBtn: $('#cancelResetBtn'), shareModal: $('#shareOptionsModal'), confirmShareBtn: $('#confirmShareBtn'), cancelShareBtn: $('#cancelShareBtn'), shareMeetingTimes: $('#shareMeetingTimes'), shareTreasures: $('#shareTreasures'), shareMinistry: $('#shareMinistry'), shareLiving: $('#shareLiving'), shareOverallVariance: $('#shareOverallVariance'), sharePartTimes: $('#sharePartTimes') };
+            const state = { cfg: { start: '19:30', end: '21:10' }, segments: [], chairmanGaps: [], activeChairman: null };
+            const els = {
+                liveClock: $('#liveClock'), scheduleA: $('#schedule-a'), scheduleB: $('#schedule-b'), scheduleC: $('#schedule-c'),
+                scheduleM_top: $('#schedule-m-top'), scheduleM_bottom: $('#schedule-m-bottom'),
+                meetingStart: $('#meetingStart'), meetingEnd: $('#meetingEnd'), themeBtn: $('#themeBtn'), themeIcon: $('#themeIcon'),
+                generateReportBtn: $('#generateReportBtn'), resetAllTimersBtn: $('#resetAllTimersBtn'), resetModal: $('#resetConfirmationModal'), resetModalMessage: $('#resetModalMessage'),
+                confirmResetBtn: $('#confirmResetBtn'), cancelResetBtn: $('#cancelResetBtn'),
+                shareModal: $('#shareOptionsModal'), confirmShareBtn: $('#confirmShareBtn'), cancelShareBtn: $('#cancelShareBtn'),
+                shareMeetingTimes: $('#shareMeetingTimes'), shareTreasures: $('#shareTreasures'), shareMinistry: $('#shareMinistry'),
+                shareLiving: $('#shareLiving'), shareOverallVariance: $('#shareOverallVariance'), sharePartTimes: $('#sharePartTimes'),
+                shareChairman: $('#shareChairman'),
+                tabTracker: $('#clmTabTracker'), tabLive: $('#clmTabLive'),
+                trackerView: $('#clmTrackerView'), liveView: $('#clmLiveView'),
+                chairSummaryDot: $('#clmChairmanDot'), chairSummaryText: $('#clmChairmanSummaryText'),
+                stopChairTrackerBtn: $('#clmStopChairmanTrackerBtn'),
+                railSpan: $('#clmRailSpan'), railRuler: $('#clmRailRuler'), railTrack: $('#clmRailTrack'),
+                railPlanMarker: $('#clmRailPlanMarker'), railActMarker: $('#clmRailActMarker'), railActTag: $('#clmRailActTag'),
+                liveStage: $('#clmLiveStage'), liveSecPill: $('#clmLiveSecPill'), liveStatusPill: $('#clmLiveStatusPill'),
+                liveTitle: $('#clmLiveTitle'), liveSubtitle: $('#clmLiveSubtitle'),
+                liveClockLabel: $('#clmLiveClockLabel'), liveBigTime: $('#clmLiveBigTime'), liveClockMeta: $('#clmLiveClockMeta'),
+                gaugeFill: $('#clmGaugeFill'), gaugeRef: $('#clmGaugeRef'), gaugeRefLabel: $('#clmGaugeRefLabel'), gaugePct: $('#clmGaugePct'),
+                statProjEnd: $('#clmStatProjEnd'), statTargetEnd: $('#clmStatTargetEnd'),
+                statVariance: $('#clmStatVariance'), statVarianceSub: $('#clmStatVarianceSub'),
+                statChairTotal: $('#clmStatChairTotal'), statChairSub: $('#clmStatChairSub'),
+                statUpNext: $('#clmStatUpNext'), statUpNextSub: $('#clmStatUpNextSub'),
+                livePrimaryBtn: $('#clmLivePrimaryBtn'), liveSecondaryBtn: $('#clmLiveSecondaryBtn'),
+                liveChairLogTotal: $('#clmLiveChairLogTotal'), liveChairChips: $('#clmLiveChairChips')
+            };
+
+            function getTimedSegments() { return state.segments.filter(s => s.isTimed !== false); }
+            function getNextTimedSegment(afterSegmentId) {
+                const timed = getTimedSegments();
+                if (!afterSegmentId) return timed.find(s => !s.start) || timed[0] || null;
+                const idx = timed.findIndex(s => s.id === afterSegmentId);
+                if (idx === -1 || idx + 1 >= timed.length) return null;
+                return timed[idx + 1];
+            }
+            function hasAnyActiveTimer() { return state.segments.some(s => s.isActive) || !!state.activeChairman; }
+            function getTotalChairmanSeconds() {
+                let total = state.chairmanGaps.reduce((sum, g) => sum + (g.duration || 0), 0);
+                if (state.activeChairman && state.activeChairman.start) {
+                    total += hmsdiff(state.activeChairman.start, nowHMS());
+                }
+                return total;
+            }
+            function getBlockMeta(block) {
+                if (block === 'A') return { label: "TREASURES FROM GOD'S WORD", color: 'var(--block-a-border)' };
+                if (block === 'B') return { label: 'APPLY YOURSELF TO THE MINISTRY', color: 'var(--block-b-border)' };
+                if (block === 'C') return { label: 'LIVING AS CHRISTIANS', color: 'var(--block-c-border)' };
+                if (block === 'M_TOP') return { label: 'MEETING START', color: 'var(--config-border)' };
+                return { label: 'MEETING CONCLUSION', color: 'var(--config-border)' };
+            }
 
             function save() { localStorage.setItem('clm_timer_v3', JSON.stringify(state)); }
             function load() { 
@@ -1233,13 +2179,19 @@
                     if (s && s.segments) { 
                         Object.assign(state, s); 
                         state.segments.forEach(seg => seg.isActive = false);
+                        if (!Array.isArray(state.chairmanGaps)) state.chairmanGaps = [];
+                        state.activeChairman = null;
                         if (!state.cfg.start) state.cfg.start = '19:30';
                     } else {
                         state.segments = defaultTemplate();
+                        state.chairmanGaps = [];
+                        state.activeChairman = null;
                         state.cfg.start = '19:30';
                     }
                 } catch (e) {
                     state.segments = defaultTemplate();
+                    state.chairmanGaps = [];
+                    state.activeChairman = null;
                     state.cfg.start = '19:30';
                 } 
             }
@@ -1267,7 +2219,191 @@
                 ]; 
             }
             
-            function render() { els.scheduleA.innerHTML = ''; els.scheduleB.innerHTML = ''; els.scheduleC.innerHTML = ''; els.scheduleM_top.innerHTML = ''; els.scheduleM_bottom.innerHTML = ''; state.segments.forEach((seg, i) => addSegRow(seg, i + 1)); els.meetingStart.value = state.cfg.start || '19:30'; calculateTargetStartTimes(); }
+            function render() {
+                els.scheduleA.innerHTML = ''; els.scheduleB.innerHTML = ''; els.scheduleC.innerHTML = '';
+                els.scheduleM_top.innerHTML = ''; els.scheduleM_bottom.innerHTML = '';
+                state.segments.forEach((seg, i) => addSegRow(seg, i + 1));
+                els.meetingStart.value = state.cfg.start || '19:30';
+                calculateTargetStartTimes();
+                renderChairmanRows();
+                updateChairmanSummary();
+                renderLiveDisplay();
+            }
+
+            function renderChairmanRows() {
+                $$('.chairman-row', clmContainer).forEach(el => el.remove());
+                state.segments.forEach(seg => {
+                    const segNode = $(`[data-id="${seg.id}"]`);
+                    if (!segNode) return;
+                    const isLiveChair = state.activeChairman && state.activeChairman.afterSegmentId === seg.id;
+                    const recordedGap = state.chairmanGaps.find(g => g.afterSegmentId === seg.id);
+                    if (!isLiveChair && !recordedGap) return;
+
+                    const row = document.createElement('div');
+                    row.className = 'chairman-row';
+                    row.dataset.chairmanAfter = seg.id;
+
+                    const left = document.createElement('div');
+                    left.className = 'chairman-row-left';
+                    const dot = document.createElement('span');
+                    dot.className = isLiveChair ? 'chair-dot live' : 'chair-dot';
+                    const lbl = document.createElement('span');
+                    lbl.textContent = isLiveChair ? 'Chairman (Live)' : 'Chairman';
+                    const sub = document.createElement('span');
+                    sub.className = 'chairman-row-sub';
+                    if (isLiveChair) {
+                        const nextSeg = getNextTimedSegment(seg.id);
+                        sub.textContent = nextSeg ? `· After ${seg.title} → ${nextSeg.title}` : `· After ${seg.title}`;
+                    } else {
+                        sub.textContent = recordedGap.beforeTitle ? `· ${seg.title} → ${recordedGap.beforeTitle}` : `· After ${seg.title}`;
+                    }
+                    left.append(dot, lbl, sub);
+
+                    const right = document.createElement('div');
+                    right.className = 'chairman-row-right';
+                    const spanEl = document.createElement('span');
+                    spanEl.dataset.chairSpan = '1';
+                    const pill = document.createElement('span');
+                    pill.className = 'chairman-pill';
+                    pill.dataset.chairDur = '1';
+
+                    if (isLiveChair) {
+                        const elapsed = hmsdiff(state.activeChairman.start, nowHMS());
+                        spanEl.textContent = `${formatTo12h(state.activeChairman.start)} → now`;
+                        pill.textContent = fromSec(elapsed);
+                    } else {
+                        spanEl.textContent = `${formatTo12h(recordedGap.start)} → ${formatTo12h(recordedGap.end)}`;
+                        pill.textContent = fromSec(recordedGap.duration);
+                    }
+                    right.append(spanEl, pill);
+                    row.append(left, right);
+                    segNode.insertAdjacentElement('afterend', row);
+                });
+            }
+
+            function updateChairmanSummary() {
+                if (!els.chairSummaryText) return;
+                const totalSec = getTotalChairmanSeconds();
+                const count = state.chairmanGaps.length + (state.activeChairman ? 1 : 0);
+                const label = count === 1 ? 'transition' : 'transitions';
+                const liveTag = state.activeChairman ? ' · LIVE' : '';
+                els.chairSummaryText.textContent = `Chairman Total: ${fromSec(totalSec)} (${count} ${label})${liveTag}`;
+                if (els.chairSummaryDot) els.chairSummaryDot.classList.toggle('live', !!state.activeChairman);
+                if (els.stopChairTrackerBtn) els.stopChairTrackerBtn.style.display = state.activeChairman ? 'inline-flex' : 'none';
+            }
+
+            function startSegment(seg) {
+                if (!seg) return;
+                const now24h = nowHMS();
+                if (state.activeChairman) {
+                    const chairDur = hmsdiff(state.activeChairman.start, now24h);
+                    state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== state.activeChairman.afterSegmentId);
+                    state.chairmanGaps.push({
+                        id: 'chair_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+                        afterSegmentId: state.activeChairman.afterSegmentId,
+                        beforeSegmentId: seg.id,
+                        afterTitle: state.activeChairman.afterTitle,
+                        beforeTitle: seg.title,
+                        start: state.activeChairman.start,
+                        end: now24h,
+                        duration: chairDur
+                    });
+                    state.activeChairman = null;
+                }
+                const previouslyActive = state.segments.find(s => s.isActive);
+                if (previouslyActive && previouslyActive.id !== seg.id) {
+                    previouslyActive.isActive = false;
+                    if (previouslyActive.start && !previouslyActive.end) {
+                        previouslyActive.end = now24h;
+                        previouslyActive.duration = hmsdiff(previouslyActive.start, previouslyActive.end);
+                    }
+                    const oldNode = $(`[data-id="${previouslyActive.id}"]`);
+                    if (oldNode) {
+                        $('[data-end]', oldNode).value = formatTo12h(previouslyActive.end);
+                        $('[data-actual-duration]', oldNode).value = fromSec(previouslyActive.duration);
+                        updateVariance(oldNode, previouslyActive);
+                    }
+                }
+                seg.start = now24h;
+                seg.end = '';
+                seg.duration = 0;
+                seg.isActive = true;
+                const node = $(`[data-id="${seg.id}"]`);
+                if (node) {
+                    $('[data-start]', node).value = formatTo12h(now24h);
+                    $('[data-end]', node).value = '';
+                    $('[data-actual-duration]', node).value = fromSec(0);
+                }
+                timerWakeLock.start('clm');
+                renderChairmanRows();
+                updateChairmanSummary();
+                renderLiveDisplay();
+                save();
+            }
+
+            function stopSegment(seg) {
+                if (!seg) return;
+                const now24h = nowHMS();
+                seg.isActive = false;
+                if (seg.start) {
+                    seg.end = now24h;
+                    seg.duration = hmsdiff(seg.start, seg.end);
+                }
+                const node = $(`[data-id="${seg.id}"]`);
+                if (node) {
+                    if (seg.end) $('[data-end]', node).value = formatTo12h(seg.end);
+                    $('[data-actual-duration]', node).value = fromSec(seg.duration);
+                    updateVariance(node, seg);
+                }
+                const nextTimed = getNextTimedSegment(seg.id);
+                if (seg.block === 'M_TOP') {
+                    // Meeting Start (Opening Comments) is already a Chairman part: stop cleanly and wait for Talk
+                    state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== seg.id);
+                    state.activeChairman = null;
+                    if (!hasAnyActiveTimer()) timerWakeLock.stop('clm');
+                } else if (seg.start && nextTimed && nextTimed.block === 'M_BOTTOM' && seg.block !== 'M_BOTTOM') {
+                    // Stopping Congregation Bible Study (last timed part before Meeting Conclusion) auto-starts Closing Comments
+                    state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== seg.id);
+                    state.activeChairman = null;
+                    startSegment(nextTimed);
+                    return;
+                } else if (seg.start && nextTimed) {
+                    state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== seg.id);
+                    state.activeChairman = { afterSegmentId: seg.id, afterTitle: seg.title, start: now24h };
+                    timerWakeLock.start('clm');
+                } else {
+                    state.activeChairman = null;
+                    if (!hasAnyActiveTimer()) timerWakeLock.stop('clm');
+                }
+                renderChairmanRows();
+                updateChairmanSummary();
+                renderLiveDisplay();
+                save();
+            }
+
+            function stopActiveChairman() {
+                if (!state.activeChairman) return;
+                const now24h = nowHMS();
+                const dur = hmsdiff(state.activeChairman.start, now24h);
+                const nextTimed = getNextTimedSegment(state.activeChairman.afterSegmentId);
+                state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== state.activeChairman.afterSegmentId);
+                state.chairmanGaps.push({
+                    id: 'chair_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+                    afterSegmentId: state.activeChairman.afterSegmentId,
+                    beforeSegmentId: nextTimed ? nextTimed.id : '',
+                    afterTitle: state.activeChairman.afterTitle,
+                    beforeTitle: nextTimed ? nextTimed.title : '',
+                    start: state.activeChairman.start,
+                    end: now24h,
+                    duration: dur
+                });
+                state.activeChairman = null;
+                if (!hasAnyActiveTimer()) timerWakeLock.stop('clm');
+                renderChairmanRows();
+                updateChairmanSummary();
+                renderLiveDisplay();
+                save();
+            }
             
             function addSegRow(seg, index) { 
                 const node = $('#segTemplate').content.firstElementChild.cloneNode(true); 
@@ -1292,10 +2428,24 @@
                 
                 if (seg.isDynamic) { 
                     const deleteButton = $('[data-delete]', node); 
-                    deleteButton.style.display = 'inline-block'; 
+                    deleteButton.style.display = 'inline-flex'; 
                     deleteButton.addEventListener('click', () => deleteSegment(seg.id)); 
                 } 
                 
+                const adjustTargetBy = (deltaSeconds) => {
+                    const nextSec = Math.max(0, toSec(targetInput.value) + deltaSeconds);
+                    const formatted = fromSec(nextSec);
+                    targetInput.value = formatted;
+                    seg.target = formatted;
+                    calcSeg(seg, node);
+                    calculateTargetStartTimes();
+                    save();
+                };
+                const decTargetBtn = $('[data-target-dec]', node);
+                const incTargetBtn = $('[data-target-inc]', node);
+                if (decTargetBtn) decTargetBtn.addEventListener('click', () => adjustTargetBy(-60));
+                if (incTargetBtn) incTargetBtn.addEventListener('click', () => adjustTargetBy(60));
+
                 // Format target time immediately during typing for live math updates
                 targetInput.addEventListener('input', e => { 
                     let value = e.target.value.replace(/\D/g, '');
@@ -1327,9 +2477,14 @@
                     save();
                 });
                 
-                $('[data-start-now]', node).addEventListener('click', () => { const now24h = nowHMS(); const previouslyActive = state.segments.find(s => s.isActive); if (previouslyActive && previouslyActive.id !== seg.id) { previouslyActive.isActive = false; const oldNode = $(`[data-id="${previouslyActive.id}"]`); if (oldNode) updateVariance(oldNode, previouslyActive); } seg.start = now24h; startInput.value = formatTo12h(now24h); seg.end = ''; endInput.value = ''; seg.duration = 0; $('[data-actual-duration]', node).value = fromSec(0); seg.isActive = true; save(); }); 
-                $('[data-end-now]', node).addEventListener('click', () => { seg.isActive = false; const now24h = nowHMS(); if(seg.start) { seg.end = now24h; endInput.value = formatTo12h(now24h); } calcSeg(seg, node); save(); }); 
-                $('[data-reset]', node).addEventListener('click', () => { els.resetModal.style.display = 'flex'; els.resetModal.dataset.segmentIdToReset = seg.id; }); 
+                $('[data-start-now]', node).addEventListener('click', () => startSegment(seg)); 
+                $('[data-end-now]', node).addEventListener('click', () => stopSegment(seg)); 
+                $('[data-reset]', node).addEventListener('click', () => {
+                    els.resetModal.dataset.resetMode = 'single';
+                    els.resetModal.dataset.segmentIdToReset = seg.id;
+                    if (els.resetModalMessage) els.resetModalMessage.textContent = 'Are you sure you want to reset the timer for this part? The recorded start and end times will be lost.';
+                    els.resetModal.style.display = 'flex';
+                }); 
                 
                 if (seg.block === 'A') els.scheduleA.appendChild(node); 
                 else if (seg.block === 'B') els.scheduleB.appendChild(node); 
@@ -1338,11 +2493,378 @@
                 else if (seg.block === 'M_BOTTOM') els.scheduleM_bottom.appendChild(node); 
             }
             
-            function resetSegment(segmentId) { const seg = state.segments.find(s => s.id === segmentId); if (!seg) return; seg.start = ''; seg.end = ''; seg.duration = 0; seg.isActive = false; const node = $(`[data-id="${segmentId}"]`); if (node) { $('[data-start]', node).value = ''; $('[data-end]', node).value = ''; $('[data-actual-duration]', node).value = fromSec(0); updateVariance(node, seg); } save(); }
-            function calcSeg(seg, node) { seg.duration = hmsdiff(seg.start, seg.end); $('[data-actual-duration]', node).value = fromSec(seg.duration); updateVariance(node, seg); save(); }
+            function resetSegment(segmentId) {
+                const seg = state.segments.find(s => s.id === segmentId);
+                if (!seg) return;
+                seg.start = ''; seg.end = ''; seg.duration = 0; seg.isActive = false;
+                state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== segmentId && g.beforeSegmentId !== segmentId);
+                if (state.activeChairman && state.activeChairman.afterSegmentId === segmentId) state.activeChairman = null;
+                if (!hasAnyActiveTimer()) timerWakeLock.stop('clm');
+                const node = $(`[data-id="${segmentId}"]`);
+                if (node) {
+                    $('[data-start]', node).value = '';
+                    $('[data-end]', node).value = '';
+                    $('[data-actual-duration]', node).value = fromSec(0);
+                    updateVariance(node, seg);
+                }
+                renderChairmanRows();
+                updateChairmanSummary();
+                renderLiveDisplay();
+                save();
+            }
+            function resetAllTimers() {
+                state.segments.forEach(seg => {
+                    seg.start = '';
+                    seg.end = '';
+                    seg.duration = 0;
+                    seg.isActive = false;
+                    const node = $(`[data-id="${seg.id}"]`);
+                    if (node) {
+                        const startEl = $('[data-start]', node);
+                        const endEl = $('[data-end]', node);
+                        const durEl = $('[data-actual-duration]', node);
+                        if (startEl) startEl.value = '';
+                        if (endEl) endEl.value = '';
+                        if (durEl) durEl.value = fromSec(0);
+                        updateVariance(node, seg);
+                    }
+                });
+                state.chairmanGaps = [];
+                state.activeChairman = null;
+                timerWakeLock.stop('clm');
+                renderChairmanRows();
+                updateChairmanSummary();
+                renderLiveDisplay();
+                save();
+            }
+            function calcSeg(seg, node) { seg.duration = hmsdiff(seg.start, seg.end); $('[data-actual-duration]', node).value = fromSec(seg.duration); updateVariance(node, seg); renderLiveDisplay(); save(); }
             function updateVariance(node, seg) { if (seg.isActive) return; const delta = seg.duration - toSec(seg.target); const pill = $('[data-variance]', node); pill.textContent = `Δ ${delta >= 0 ? '+' : ''}${fromSec(Math.abs(delta))}`; pill.classList.remove('ok', 'bad', 'warn-time'); if (seg.duration > 0) { if (delta <= 0) pill.classList.add('ok'); else if (delta > 0) pill.classList.add('bad'); } }
             
-            function masterClockTick() { const activeSegment = state.segments.find(s => s.isActive); if (!activeSegment) return; const node = $(`[data-id="${activeSegment.id}"]`); if (!node) return; const elapsedSeconds = hmsdiff(activeSegment.start, nowHMS()); const targetSeconds = toSec(activeSegment.target); const remainingSeconds = targetSeconds - elapsedSeconds; const pill = $('[data-variance]', node); pill.classList.remove('ok', 'bad', 'warn-time'); if (remainingSeconds > 20) { pill.textContent = fromSec(remainingSeconds); pill.classList.add('ok'); } else if (remainingSeconds >= 0) { pill.textContent = fromSec(remainingSeconds); pill.classList.add('warn-time'); } else { pill.textContent = `+${fromSec(Math.abs(remainingSeconds))}`; pill.classList.add('bad'); } }
+            function computeMeetingVarianceSeconds() {
+                let delta = 0;
+                state.segments.forEach(s => {
+                    if (s.isTimed === false) return;
+                    const targetSec = toSec(s.target);
+                    if (s.isActive && s.start) {
+                        const elapsed = hmsdiff(s.start, nowHMS());
+                        if (elapsed > targetSec) delta += (elapsed - targetSec);
+                    } else if (s.duration > 0) {
+                        delta += (s.duration - targetSec);
+                    }
+                });
+                return delta;
+            }
+
+            function renderLiveDisplay() {
+                if (!els.liveView) return;
+                const now24 = nowHMS();
+                const now12 = formatTo12h(now24);
+                const activeSeg = state.segments.find(s => s.isActive) || null;
+                const activeChair = state.activeChairman;
+                const timedSegs = getTimedSegments();
+
+                // 1. Proportional Vertical Meeting Rail (Option 1)
+                const startMins = clmTimeToMinutes(state.cfg.start || '19:30');
+                const endMins = clmTimeToMinutes(state.cfg.end || '21:10');
+                const totalSpanMins = Math.max(1, endMins - startMins);
+                const fmtTick = (m) => clmMinutesToTime(m, true).replace(/\s*[AP]M$/i, '');
+                if (els.railSpan) {
+                    els.railSpan.textContent = `${fmtTick(startMins)} → ${clmMinutesToTime(endMins, true)}`;
+                }
+
+                // Clean clock ruler ticks (30-min labels + 15-min minor ticks)
+                if (els.railRuler) {
+                    const rulerKey = `optB-${startMins}-${endMins}`;
+                    if (els.railRuler.dataset.key !== rulerKey) {
+                        els.railRuler.dataset.key = rulerKey;
+                        els.railRuler.innerHTML = '';
+                        const tickList = [{ m: startMins, major: true }];
+                        let t = Math.ceil((startMins + 1) / 15) * 15;
+                        while (t < endMins) {
+                            const pct = ((t - startMins) / totalSpanMins) * 100;
+                            if (pct >= 8 && pct <= 92) {
+                                tickList.push({ m: t, major: (t % 30 === 0) });
+                            }
+                            t += 15;
+                        }
+                        tickList.push({ m: endMins, major: true });
+                        tickList.forEach(item => {
+                            const pct = Math.max(0, Math.min(100, ((item.m - startMins) / totalSpanMins) * 100));
+                            const tick = document.createElement('div');
+                            tick.className = item.major ? 'rail-tick' : 'rail-tick minor';
+                            tick.style.top = `${pct.toFixed(1)}%`;
+                            if (item.major) tick.textContent = fmtTick(item.m);
+                            els.railRuler.appendChild(tick);
+                        });
+                    }
+                }
+
+                // Planned marker by wall clock
+                const nowParts = now24.split(':').map(Number);
+                const nowMins = nowParts[0] * 60 + nowParts[1] + (nowParts[2] / 60);
+                const planPct = Math.max(0, Math.min(100, ((nowMins - startMins) / totalSpanMins) * 100));
+                els.railPlanMarker.style.top = `${planPct.toFixed(1)}%`;
+
+                // Build strictly proportional pure-color rail segments + chairman slivers (no text inside)
+                const railItems = [];
+                let totalWeight = 0;
+                state.segments.forEach(seg => {
+                    const w = Math.max(15, toSec(seg.target));
+                    railItems.push({ kind: 'seg', seg, weight: w });
+                    totalWeight += w;
+                    const isLiveGap = activeChair && activeChair.afterSegmentId === seg.id;
+                    const gap = state.chairmanGaps.find(g => g.afterSegmentId === seg.id);
+                    if (isLiveGap || gap) {
+                        const rawGap = isLiveGap ? hmsdiff(activeChair.start, now24) : gap.duration;
+                        const gw = Math.max(15, rawGap);
+                        railItems.push({ kind: 'chair', afterSegmentId: seg.id, live: isLiveGap, weight: gw, actualSec: rawGap });
+                        totalWeight += gw;
+                    }
+                });
+
+                els.railTrack.innerHTML = '';
+                let cumWeight = 0;
+                let actPct = 0;
+                let foundAct = false;
+                railItems.forEach(item => {
+                    const el = document.createElement('div');
+                    el.style.flex = `${item.weight} 0 0`;
+                    if (item.kind === 'seg') {
+                        const meta = getBlockMeta(item.seg.block);
+                        el.className = item.seg.isTimed === false ? 'rail-seg song' : 'rail-seg';
+                        if (item.seg.isTimed !== false) el.style.background = meta.color;
+                        el.title = `${item.seg.title} (${item.seg.target})`;
+                        if (item.seg.isActive) {
+                            el.classList.add('active');
+                            const segElapsed = Math.min(item.weight, hmsdiff(item.seg.start, now24));
+                            actPct = ((cumWeight + segElapsed) / Math.max(1, totalWeight)) * 100;
+                            foundAct = true;
+                        } else if (item.seg.end || item.seg.duration > 0) {
+                            el.classList.add('done');
+                            if (!foundAct) actPct = ((cumWeight + item.weight) / Math.max(1, totalWeight)) * 100;
+                        }
+                    } else {
+                        el.className = item.live ? 'rail-seg chair-gap live' : 'rail-seg chair-gap';
+                        el.title = item.live ? `Chairman (Live · ${fromSec(item.actualSec)})` : `Chairman (${fromSec(item.actualSec)})`;
+                        if (item.live) {
+                            actPct = ((cumWeight + item.weight) / Math.max(1, totalWeight)) * 100;
+                            foundAct = true;
+                        } else if (!foundAct) {
+                            actPct = ((cumWeight + item.weight) / Math.max(1, totalWeight)) * 100;
+                        }
+                    }
+                    els.railTrack.appendChild(el);
+                    cumWeight += item.weight;
+                });
+                els.railActMarker.style.top = `${Math.max(0, Math.min(100, actPct)).toFixed(1)}%`;
+                els.railActMarker.classList.toggle('chair-mode', !!activeChair);
+                if (els.railActTag) els.railActTag.textContent = activeChair ? 'Chair' : 'Act';
+
+                // 2. Main Stage
+                els.liveStage.classList.remove('mode-chair', 'mode-warn', 'mode-over');
+                els.liveBigTime.classList.remove('warn', 'over', 'chair');
+                els.gaugeRef.style.display = 'none';
+                els.gaugeRefLabel.style.display = 'none';
+
+                let upNextSeg = null;
+
+                if (activeSeg) {
+                    const meta = getBlockMeta(activeSeg.block);
+                    const targetSec = Math.max(1, toSec(activeSeg.target));
+                    const elapsedSec = hmsdiff(activeSeg.start, now24);
+                    const remSec = targetSec - elapsedSec;
+                    const warnThreshold = Math.max(20, Math.min(60, Math.round(targetSec * 0.2)));
+                    const pct = Math.min(100, Math.round((elapsedSec / targetSec) * 100));
+
+                    els.liveSecPill.textContent = meta.label;
+                    els.liveSecPill.style.background = meta.color;
+                    els.liveTitle.textContent = activeSeg.title;
+                    els.liveSubtitle.textContent = `Target ${activeSeg.target} · Started ${formatTo12h(activeSeg.start)} · Elapsed ${fromSec(elapsedSec)}`;
+                    els.liveClockLabel.textContent = remSec >= 0 ? 'Remaining' : 'Overtime';
+                    els.liveClockMeta.textContent = `${fromSec(elapsedSec)} / ${activeSeg.target}`;
+
+                    if (remSec < 0) {
+                        els.liveStage.classList.add('mode-over');
+                        els.liveBigTime.classList.add('over');
+                        els.liveBigTime.textContent = `+${fromSec(Math.abs(remSec))}`;
+                        els.liveStatusPill.textContent = `OVERTIME · ${now12}`;
+                        els.gaugeFill.style.background = 'var(--bad)';
+                    } else if (remSec <= warnThreshold) {
+                        els.liveStage.classList.add('mode-warn');
+                        els.liveBigTime.classList.add('warn');
+                        els.liveBigTime.textContent = fromSec(remSec);
+                        els.liveStatusPill.textContent = `FINAL MINUTE · ${now12}`;
+                        els.gaugeFill.style.background = 'var(--warning)';
+                    } else {
+                        els.liveBigTime.textContent = fromSec(remSec);
+                        els.liveStatusPill.textContent = `RUNNING · ${now12}`;
+                        els.gaugeFill.style.background = meta.color;
+                    }
+                    els.gaugeFill.style.height = `${pct}%`;
+                    els.gaugePct.textContent = `${pct}% used`;
+
+                    upNextSeg = getNextTimedSegment(activeSeg.id);
+                    els.livePrimaryBtn.className = 'btn warn';
+                    if (activeSeg.block === 'M_TOP' && upNextSeg) {
+                        els.livePrimaryBtn.textContent = `Stop Opening → Ready for ${upNextSeg.title}`;
+                    } else if (upNextSeg && upNextSeg.block === 'M_BOTTOM' && activeSeg.block !== 'M_BOTTOM') {
+                        els.livePrimaryBtn.textContent = `Stop Part → Start ${upNextSeg.title}`;
+                    } else if (upNextSeg) {
+                        els.livePrimaryBtn.textContent = `Stop Part → Chairman`;
+                    } else {
+                        els.livePrimaryBtn.textContent = `Stop Final Part`;
+                    }
+                    els.livePrimaryBtn.disabled = false;
+                    els.livePrimaryBtn.onclick = () => stopSegment(activeSeg);
+                    els.liveSecondaryBtn.style.display = 'none';
+                } else if (activeChair) {
+                    const elapsedChair = hmsdiff(activeChair.start, now24);
+                    upNextSeg = getNextTimedSegment(activeChair.afterSegmentId);
+                    const afterIdx = state.segments.findIndex(s => s.id === activeChair.afterSegmentId);
+                    const nextRawSeg = afterIdx >= 0 ? state.segments[afterIdx + 1] : null;
+                    const isBeforeUntimedSong = !!(nextRawSeg && nextRawSeg.isTimed === false);
+                    // State 2: Vertical gauge fills toward 1:00 reference mark (placed at 66% height so 1:30 = 100%)
+                    const chairPct = Math.min(100, Math.round((elapsedChair / 90) * 100));
+
+                    els.liveStage.classList.add('mode-chair');
+                    els.liveSecPill.textContent = 'CHAIRMAN · TRANSITION / COUNSEL';
+                    els.liveSecPill.style.background = 'var(--chair)';
+                    els.liveStatusPill.textContent = `CHAIRMAN LIVE · ${now12}`;
+                    els.liveTitle.textContent = 'Chairman';
+                    els.liveSubtitle.textContent = `After ${activeChair.afterTitle}` + (isBeforeUntimedSong ? ` · Stop when ${nextRawSeg.title} begins` : (upNextSeg ? ` · Next: ${upNextSeg.title}` : ''));
+                    els.liveClockLabel.textContent = 'Chairman Elapsed (Counting Up)';
+                    els.liveBigTime.classList.add('chair');
+                    els.liveBigTime.textContent = fromSec(elapsedChair);
+                    els.liveClockMeta.textContent = `Stopped previous part at ${formatTo12h(activeChair.start)} · Auto-recording gap`;
+
+                    els.gaugeRef.style.display = 'block';
+                    els.gaugeRefLabel.style.display = 'inline-block';
+                    els.gaugeFill.style.height = `${chairPct}%`;
+                    els.gaugeFill.style.background = elapsedChair >= 60 ? 'var(--warning)' : 'var(--chair)';
+                    els.gaugePct.textContent = fromSec(elapsedChair);
+
+                    if (upNextSeg) {
+                        els.livePrimaryBtn.className = 'btn ok';
+                        els.livePrimaryBtn.textContent = `Start ${upNextSeg.title} (${upNextSeg.target})`;
+                        els.livePrimaryBtn.disabled = false;
+                        els.livePrimaryBtn.onclick = () => startSegment(upNextSeg);
+                    } else {
+                        els.livePrimaryBtn.className = 'btn primary';
+                        els.livePrimaryBtn.textContent = 'Finish Chairman';
+                        els.livePrimaryBtn.disabled = false;
+                        els.livePrimaryBtn.onclick = () => stopActiveChairman();
+                    }
+                    els.liveSecondaryBtn.style.display = 'inline-flex';
+                    els.liveSecondaryBtn.textContent = isBeforeUntimedSong ? 'Stop Chairman (Song)' : 'Stop Chairman';
+                    els.liveSecondaryBtn.onclick = () => stopActiveChairman();
+                } else {
+                    const nextUnstarted = timedSegs.find(s => !s.start) || null;
+                    upNextSeg = nextUnstarted;
+                    els.liveSecPill.textContent = nextUnstarted ? getBlockMeta(nextUnstarted.block).label : 'MEETING COMPLETE';
+                    els.liveSecPill.style.background = nextUnstarted ? getBlockMeta(nextUnstarted.block).color : 'var(--ok)';
+                    els.liveStatusPill.textContent = nextUnstarted ? `READY · ${now12}` : `COMPLETE · ${now12}`;
+                    els.liveTitle.textContent = nextUnstarted ? nextUnstarted.title : 'All Timed Parts Completed';
+                    els.liveSubtitle.textContent = nextUnstarted ? 'Ready to start this part.' : 'Final part stopped cleanly. You can copy the Share report from the Tracker tab.';
+                    els.liveClockLabel.textContent = nextUnstarted ? 'Target Duration' : 'Status';
+                    els.liveBigTime.textContent = nextUnstarted ? nextUnstarted.target : '00:00';
+                    els.liveClockMeta.textContent = nextUnstarted ? `Planned start ${clmMinutesToTime(startMins, true)}` : 'No active timer';
+                    els.gaugeFill.style.height = nextUnstarted ? '0%' : '100%';
+                    els.gaugeFill.style.background = nextUnstarted ? 'var(--accent)' : 'var(--ok)';
+                    els.gaugePct.textContent = nextUnstarted ? '0%' : '100%';
+
+                    if (nextUnstarted) {
+                        els.livePrimaryBtn.className = 'btn ok';
+                        els.livePrimaryBtn.textContent = `Start ${nextUnstarted.title} (${nextUnstarted.target})`;
+                        els.livePrimaryBtn.disabled = false;
+                        els.livePrimaryBtn.onclick = () => startSegment(nextUnstarted);
+                    } else {
+                        els.livePrimaryBtn.className = 'btn ghost';
+                        els.livePrimaryBtn.textContent = 'Meeting Complete';
+                        els.livePrimaryBtn.disabled = true;
+                        els.livePrimaryBtn.onclick = null;
+                    }
+                    els.liveSecondaryBtn.style.display = 'none';
+                }
+
+                // 3. Minimal Stats Strip (Option B)
+                const varianceSec = computeMeetingVarianceSeconds();
+                const projEndMins = endMins + (varianceSec / 60);
+                els.statProjEnd.textContent = fmtTick(projEndMins);
+                els.statProjEnd.title = `Projected end ${clmMinutesToTime(projEndMins, true)} (Target ${clmMinutesToTime(endMins, true)})`;
+                els.statTargetEnd.textContent = `Target ${clmMinutesToTime(endMins, true)}`;
+
+                const absVar = Math.abs(varianceSec);
+                els.statVariance.textContent = `${varianceSec > 0 ? '+' : varianceSec < 0 ? '-' : ''}${fromSec(absVar)}`;
+                els.statVariance.classList.remove('pace-ok', 'pace-bad');
+                if (varianceSec > 5) els.statVariance.classList.add('pace-bad');
+                else if (varianceSec < -5) els.statVariance.classList.add('pace-ok');
+                els.statVarianceSub.textContent = varianceSec > 5 ? 'Behind schedule' : varianceSec < -5 ? 'Ahead of schedule' : 'On pace';
+
+                const chairTotalSec = getTotalChairmanSeconds();
+                const chairCount = state.chairmanGaps.length + (activeChair ? 1 : 0);
+                els.statChairTotal.textContent = fromSec(chairTotalSec);
+                els.statChairSub.textContent = `${chairCount} ${chairCount === 1 ? 'transition' : 'transitions'}${activeChair ? ' (live)' : ''}`;
+
+                if (upNextSeg) {
+                    els.statUpNext.textContent = upNextSeg.title;
+                    els.statUpNextSub.textContent = `(${upNextSeg.target})`;
+                } else {
+                    els.statUpNext.textContent = 'Meeting Complete';
+                    els.statUpNextSub.textContent = '';
+                }
+
+                // 4. Collapsible Chairman Breakdown Drawer
+                els.liveChairLogTotal.textContent = `${fromSec(chairTotalSec)} (${chairCount})`;
+                els.liveChairChips.innerHTML = '';
+                if (state.chairmanGaps.length === 0 && !activeChair) {
+                    const hint = document.createElement('span');
+                    hint.className = 'hint';
+                    hint.textContent = 'No Chairman transitions recorded yet. Stopping a part automatically starts Chairman timing until the next part begins.';
+                    els.liveChairChips.appendChild(hint);
+                } else {
+                    state.chairmanGaps.forEach(g => {
+                        const chip = document.createElement('span');
+                        chip.className = 'live-chair-chip';
+                        chip.textContent = `After ${g.afterTitle}: ${fromSec(g.duration)}`;
+                        chip.title = `${formatTo12h(g.start)} → ${formatTo12h(g.end)}`;
+                        els.liveChairChips.appendChild(chip);
+                    });
+                    if (activeChair) {
+                        const chip = document.createElement('span');
+                        chip.className = 'live-chair-chip live';
+                        chip.textContent = `After ${activeChair.afterTitle}: ${fromSec(hmsdiff(activeChair.start, now24))} (Live)`;
+                        els.liveChairChips.appendChild(chip);
+                    }
+                }
+            }
+
+            function masterClockTick() {
+                const activeSegment = state.segments.find(s => s.isActive);
+                if (activeSegment) {
+                    const node = $(`[data-id="${activeSegment.id}"]`);
+                    if (node) {
+                        const elapsedSeconds = hmsdiff(activeSegment.start, nowHMS());
+                        const targetSeconds = toSec(activeSegment.target);
+                        const remainingSeconds = targetSeconds - elapsedSeconds;
+                        const pill = $('[data-variance]', node);
+                        pill.classList.remove('ok', 'bad', 'warn-time');
+                        if (remainingSeconds > 20) { pill.textContent = fromSec(remainingSeconds); pill.classList.add('ok'); }
+                        else if (remainingSeconds >= 0) { pill.textContent = fromSec(remainingSeconds); pill.classList.add('warn-time'); }
+                        else { pill.textContent = `+${fromSec(Math.abs(remainingSeconds))}`; pill.classList.add('bad'); }
+                    }
+                }
+                if (state.activeChairman) {
+                    const chairRow = $(`.chairman-row[data-chairman-after="${state.activeChairman.afterSegmentId}"]`);
+                    if (chairRow) {
+                        const durEl = $('[data-chair-dur]', chairRow);
+                        if (durEl) durEl.textContent = fromSec(hmsdiff(state.activeChairman.start, nowHMS()));
+                    }
+                    updateChairmanSummary();
+                }
+                if (els.liveView && els.liveView.style.display !== 'none') {
+                    renderLiveDisplay();
+                }
+            }
             
             function calculateTargetStartTimes() { const meetingStartStr = state.cfg.start; if (!meetingStartStr) { $$('.seg [data-target-start-time]').forEach(el => el.textContent = '--:--'); els.meetingEnd.value = ''; return; } let currentMinutes = clmTimeToMinutes(meetingStartStr); let finalEndTimeMinutes = currentMinutes; state.segments.forEach(seg => { const segNode = $(`[data-id="${seg.id}"]`); if (segNode) { const targetStartTimeEl = $('[data-target-start-time]', segNode); if (targetStartTimeEl) { targetStartTimeEl.textContent = clmMinutesToTime(currentMinutes, true); } } const segmentDurationMins = (toSec(seg.target) / 60) + (seg.bufferAfter || 0); currentMinutes += segmentDurationMins; if (seg.isTimed !== false) { finalEndTimeMinutes = currentMinutes; } }); els.meetingEnd.value = clmMinutesToTime(finalEndTimeMinutes, false); state.cfg.end = els.meetingEnd.value; }
             
@@ -1363,7 +2885,14 @@
                 save(); 
             }
             
-            function deleteSegment(id) { state.segments = state.segments.filter(seg => seg.id !== id); render(); save(); }
+            function deleteSegment(id) {
+                state.segments = state.segments.filter(seg => seg.id !== id);
+                state.chairmanGaps = state.chairmanGaps.filter(g => g.afterSegmentId !== id && g.beforeSegmentId !== id);
+                if (state.activeChairman && state.activeChairman.afterSegmentId === id) state.activeChairman = null;
+                if (!hasAnyActiveTimer()) timerWakeLock.stop('clm');
+                render();
+                save();
+            }
             
             function generateReportText(options) { 
                 let report = `CLM Meeting Variance Report\n--------------------------------------\n`; 
@@ -1379,7 +2908,8 @@
                 state.segments.forEach(seg => { 
                     if (blocks[seg.block]) blocks[seg.block].segments.push(seg); 
                 }); 
-                let totalTargetSeconds = 0, totalActualSeconds = 0; 
+                let totalTargetSeconds = 0, totalActualSeconds = 0;
+                const reportedGapIds = new Set();
                 for (const blockKey in blocks) { 
                     const block = blocks[blockKey]; 
                     if (block.include && block.segments.length > 0) { 
@@ -1398,10 +2928,31 @@
                             if (options.includePartTimes && seg.start && seg.end) { 
                                 partDetails = ` (${formatTo12h_short(seg.start)} - ${formatTo12h_short(seg.end)})`; 
                             } 
-                            report += `${seg.title}: ${fromSec(actualSec)}${partDetails} ${varianceText}\n`; 
+                            report += `${seg.title}: ${fromSec(actualSec)}${partDetails} ${varianceText}\n`;
+                            if (options.includeChairman) {
+                                const gap = state.chairmanGaps.find(g => g.afterSegmentId === seg.id);
+                                if (gap) {
+                                    reportedGapIds.add(gap.id);
+                                    const gapTimes = options.includePartTimes && gap.start && gap.end ? ` (${formatTo12h_short(gap.start)} - ${formatTo12h_short(gap.end)})` : '';
+                                    report += `  ↳ Chairman: ${fromSec(gap.duration)}${gapTimes}\n`;
+                                }
+                            }
                         }); 
                     } 
-                } 
+                }
+                if (options.includeChairman) {
+                    const extraGaps = state.chairmanGaps.filter(g => !reportedGapIds.has(g.id));
+                    if (extraGaps.length > 0) {
+                        report += `\n== OTHER CHAIRMAN TRANSITIONS ==\n`;
+                        extraGaps.forEach(gap => {
+                            const gapTimes = options.includePartTimes && gap.start && gap.end ? ` (${formatTo12h_short(gap.start)} - ${formatTo12h_short(gap.end)})` : '';
+                            report += `After ${gap.afterTitle}: ${fromSec(gap.duration)}${gapTimes}\n`;
+                        });
+                    }
+                    const totalChairSec = getTotalChairmanSeconds();
+                    const totalChairCount = state.chairmanGaps.length + (state.activeChairman ? 1 : 0);
+                    report += `\n--------------------------------------\nCHAIRMAN TOTAL: ${fromSecHMS(totalChairSec)} (${totalChairCount} ${totalChairCount === 1 ? 'transition' : 'transitions'})\n`;
+                }
                 if (options.includeOverallVariance) { 
                     const overallVariance = totalActualSeconds - totalTargetSeconds; 
                     const overallVarianceText = overallVariance >= 0 ? `+${fromSecHMS(overallVariance)}` : `-${fromSecHMS(Math.abs(overallVariance))}`; 
@@ -1410,25 +2961,101 @@
                 return report; 
             }
             
-            function copyReport(reportText, buttonElement) { const tempInput = document.createElement('textarea'); tempInput.value = reportText; tempInput.style.position = 'absolute'; tempInput.style.left = '-9999px'; document.body.appendChild(tempInput); tempInput.select(); try { if (document.execCommand('copy')) { buttonElement.innerHTML = '<span class="material-symbols-outlined">done</span> Copied!'; buttonElement.classList.replace('primary', 'ok'); setTimeout(() => { buttonElement.innerHTML = '<span class="material-symbols-outlined">share</span> Share'; buttonElement.classList.replace('ok', 'primary'); }, 2000); } else { throw new Error('Copy failed'); } } catch (err) { buttonElement.innerHTML = '<span class="material-symbols-outlined">error</span> Failed'; buttonElement.classList.replace('primary', 'warn'); setTimeout(() => { buttonElement.innerHTML = '<span class="material-symbols-outlined">share</span> Share'; buttonElement.classList.replace('warn', 'primary'); }, 3000); } finally { document.body.removeChild(tempInput); } }
+            async function copyReport(reportText, buttonElement) {
+                const originalHtml = buttonElement.innerHTML;
+                let copied = false;
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(reportText);
+                        copied = true;
+                    }
+                } catch (_) {}
+                if (!copied) {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = reportText;
+                    tempInput.style.position = 'absolute';
+                    tempInput.style.left = '-9999px';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+                    finally { document.body.removeChild(tempInput); }
+                }
+                if (copied) {
+                    buttonElement.innerHTML = '<span class="material-symbols-outlined">done</span> Copied!';
+                    buttonElement.classList.replace('primary', 'ok');
+                    setTimeout(() => { buttonElement.innerHTML = originalHtml; buttonElement.classList.replace('ok', 'primary'); }, 2000);
+                } else {
+                    buttonElement.innerHTML = '<span class="material-symbols-outlined">error</span> Failed';
+                    buttonElement.classList.replace('primary', 'warn');
+                    setTimeout(() => { buttonElement.innerHTML = originalHtml; buttonElement.classList.replace('warn', 'primary'); }, 3000);
+                }
+            }
             
             function clm_updateToggleIcon(isDarkMode) { if (!els.themeIcon) return; if (isDarkMode) { els.themeIcon.textContent = 'light_mode'; els.themeBtn.title = 'Switch to Light Mode'; } else { els.themeIcon.textContent = 'dark_mode'; els.themeBtn.title = 'Switch to Dark Mode'; } }
             window.clm_toggleDarkMode = function() { const isDark = clmContainer.getAttribute('data-theme') === 'dark'; const newMode = isDark ? 'light' : 'dark'; setTheme(newMode); }
-            const setTheme = (mode) => { if (mode === 'dark') { clmContainer.setAttribute('data-theme', 'dark'); } else { clmContainer.removeAttribute('data-theme'); } clm_updateToggleIcon(mode === 'dark'); localStorage.setItem('clm_theme', '' + mode); };
+            const setTheme = (mode) => { if (mode === 'dark') { clmContainer.setAttribute('data-theme', 'dark'); } else { clmContainer.removeAttribute('data-theme'); } clm_updateToggleIcon(mode === 'dark'); localStorage.setItem('clm_theme', '' + mode); if (window.syncPageBackground) window.syncPageBackground(); };
             
             setInterval(() => { els.liveClock.textContent = formatTo12h(nowHMS()); }, 1000); setInterval(masterClockTick, 1000);
             
             els.meetingStart.addEventListener('change', e => { state.cfg.start = e.target.value; calculateTargetStartTimes(); save(); });
+            const adjustMeetingStart = (deltaMinutes) => {
+                const currentMins = clmTimeToMinutes(els.meetingStart.value || state.cfg.start || '19:30');
+                const nextTime = clmMinutesToTime(currentMins + deltaMinutes, false);
+                els.meetingStart.value = nextTime;
+                state.cfg.start = nextTime;
+                calculateTargetStartTimes();
+                save();
+            };
+            const btnMeetingStartDec = $('#meetingStartDec');
+            const btnMeetingStartInc = $('#meetingStartInc');
+            if (btnMeetingStartDec) btnMeetingStartDec.addEventListener('click', () => adjustMeetingStart(-1));
+            if (btnMeetingStartInc) btnMeetingStartInc.addEventListener('click', () => adjustMeetingStart(1));
             
             const btnAddSegB = $('#addSegB'); if (btnAddSegB) btnAddSegB.addEventListener('click', () => addSegmentToBlock('B'));
             $('#addSegC').addEventListener('click', () => addSegmentToBlock('C'));
             
             els.generateReportBtn.addEventListener('click', () => { els.shareModal.style.display = 'flex'; });
-            els.confirmResetBtn.addEventListener('click', () => { const segmentId = els.resetModal.dataset.segmentIdToReset; if (segmentId) { resetSegment(segmentId); } closeModal(els.resetModal); });
+            if (els.resetAllTimersBtn) {
+                els.resetAllTimersBtn.addEventListener('click', () => {
+                    els.resetModal.dataset.resetMode = 'all';
+                    delete els.resetModal.dataset.segmentIdToReset;
+                    if (els.resetModalMessage) els.resetModalMessage.textContent = 'Are you sure you want to reset all timers? All recorded start, end, and chairman times will be cleared. Meeting start time and part targets will not be changed.';
+                    els.resetModal.style.display = 'flex';
+                });
+            }
+            els.confirmResetBtn.addEventListener('click', () => {
+                if (els.resetModal.dataset.resetMode === 'all') {
+                    resetAllTimers();
+                } else {
+                    const segmentId = els.resetModal.dataset.segmentIdToReset;
+                    if (segmentId) { resetSegment(segmentId); }
+                }
+                closeModal(els.resetModal);
+            });
             const closeModal = (modal) => { modal.style.display = 'none'; };
             els.cancelResetBtn.addEventListener('click', () => closeModal(els.resetModal)); 
             els.resetModal.addEventListener('click', (e) => { if (e.target === els.resetModal) closeModal(els.resetModal); });
             
+            const setClmSubtab = (tab) => {
+                const isLive = tab === 'live';
+                if (els.trackerView) els.trackerView.style.display = isLive ? 'none' : 'block';
+                if (els.liveView) els.liveView.style.display = isLive ? 'block' : 'none';
+                if (els.tabTracker) {
+                    els.tabTracker.classList.toggle('active', !isLive);
+                    els.tabTracker.setAttribute('aria-selected', String(!isLive));
+                }
+                if (els.tabLive) {
+                    els.tabLive.classList.toggle('active', isLive);
+                    els.tabLive.setAttribute('aria-selected', String(isLive));
+                }
+                const clmRoot = document.getElementById('clm-container');
+                if (clmRoot) clmRoot.classList.toggle('live-wide', isLive);
+                if (isLive) renderLiveDisplay();
+            };
+            if (els.tabTracker) els.tabTracker.addEventListener('click', () => setClmSubtab('tracker'));
+            if (els.tabLive) els.tabLive.addEventListener('click', () => setClmSubtab('live'));
+            if (els.stopChairTrackerBtn) els.stopChairTrackerBtn.addEventListener('click', () => stopActiveChairman());
+
             els.cancelShareBtn.addEventListener('click', () => closeModal(els.shareModal));
             els.confirmShareBtn.addEventListener('click', () => {
                 const options = {
@@ -1437,7 +3064,8 @@
                     includeMinistry: els.shareMinistry.checked,
                     includeLiving: els.shareLiving.checked,
                     includePartTimes: els.sharePartTimes.checked,
-                    includeOverallVariance: els.shareOverallVariance.checked
+                    includeOverallVariance: els.shareOverallVariance.checked,
+                    includeChairman: els.shareChairman ? els.shareChairman.checked : true
                 };
                 const reportText = generateReportText(options);
                 copyReport(reportText, els.confirmShareBtn);
@@ -1526,6 +3154,7 @@
                 }
                 input.value = formattedValue;
             }
+            window.cbs_formatTime = cbs_formatTime;
 
             function timeStrToSec(timeStr) {
                 if (!timeStr) return 0;
@@ -1608,6 +3237,30 @@
                     cont.insertAdjacentHTML('beforeend', html);
                 });
             }
+
+            window.cbs_stepClock = function(id, deltaMin) {
+                const input = document.getElementById(id);
+                if (!input) return;
+                const currentMins = cbsTimeToMinutes(input.value || '00:00');
+                input.value = cbsMinutesToTime(currentMins + deltaMin, false);
+                calculateCBSSchedule();
+            };
+
+            window.cbs_stepNumber = function(id, delta) {
+                const input = document.getElementById(id);
+                if (!input) return;
+                const current = parseFloat(input.value) || 0;
+                input.value = Math.round(current + delta);
+                calculateCBSSchedule();
+            };
+
+            window.cbs_stepMMSS = function(id, deltaSec) {
+                const input = document.getElementById(id);
+                if (!input) return;
+                const nextSec = Math.max(0, timeStrToSec(input.value) + deltaSec);
+                input.value = secToMMSS(nextSec);
+                calculateCBSSchedule();
+            };
 
             window.adjustCBSTime = function(id, deltaSec) {
                 const input = document.getElementById(`cbs_dur_${id}`);
@@ -1740,13 +3393,11 @@
             let savedTalks = [];
             let selectedSavedId = '';
             let startTimeTouched = false;   // false = start time follows "now" and the timer starts exactly when Start is pressed
-            let wakeLock = null;
-            let wakeLockPending = false;
             const sessionKey = 'timingAssistant_presentationTimerSession_v1';
             const makeId = () => 'talk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 
             const $ = id => document.getElementById(id);
-            const totalSeconds = () => sections.reduce((sum, s) => sum + Math.max(0, Number(s.minutes) || 0) * 60, 0);
+            const totalSeconds = () => Math.round(sections.reduce((sum, s) => sum + Math.max(0, Number(s.minutes) || 0) * 60, 0));
             const pad = n => String(n).padStart(2, '0');
             const fmt = seconds => {
                 seconds = Math.max(0, Math.floor(seconds));
@@ -1801,20 +3452,50 @@
             }
             window.ptStartTimeEdited = () => { startTimeTouched = true; };
             window.ptUseNow = () => { startTimeTouched = false; refreshAutoStartTime(); };
+            window.ptStepStartTime = deltaMin => {
+                const field = $('ptStartTime');
+                if (!field) return;
+                const [hh, mm] = String(field.value || localTime(new Date())).split(':').map(Number);
+                const base = (Number.isInteger(hh) ? hh : 0) * 60 + (Number.isInteger(mm) ? mm : 0);
+                const next = ((base + deltaMin) % 1440 + 1440) % 1440;
+                field.value = `${pad(Math.floor(next / 60))}:${pad(next % 60)}`;
+                startTimeTouched = true;
+            };
+            window.ptStepSectionMinutes = (index, deltaMin) => {
+                if (!sections[index]) return;
+                const current = Number(sections[index].minutes) || 0;
+                const next = Math.max(0, Math.min(60, Math.round((current + deltaMin) * 10000) / 10000));
+                sections[index].minutes = next;
+                const input = $('ptMinutes' + index);
+                if (input) input.value = next;
+                updateTotal();
+            };
+            window.ptLoadExternalTalk = payload => {
+                if (!payload || !Array.isArray(payload.sections) || !payload.sections.length) return;
+                if (startedAt) {
+                    startedAt = null; plannedStart = null; finished = false; finishedAt = null;
+                    saveSession(); releaseWakeLock();
+                    $('ptLive').classList.add('pt-hidden'); $('ptSetup').classList.remove('pt-hidden');
+                }
+                selectedSavedId = '';
+                $('ptTalkName').value = String(payload.name || 'Watchtower Study').trim();
+                if (payload.startTime && /^\d{2}:\d{2}$/.test(payload.startTime)) {
+                    $('ptStartTime').value = payload.startTime;
+                    startTimeTouched = true;
+                }
+                sections = payload.sections.slice(0, 60).map((s, i) => ({
+                    name: String(s.name || `Section ${i + 1}`).trim().slice(0, 60),
+                    minutes: Number(s.minutes) || 0,
+                    color: validColor(s.color) || defaultColor(i)
+                }));
+                renderEditor();
+                updateTotal();
+                renderSavedTalks();
+            };
 
-            // --- Screen wake lock: keeps the display on while a talk is running ---
-            async function acquireWakeLock() {
-                if (!('wakeLock' in navigator) || wakeLock || wakeLockPending || document.visibilityState !== 'visible') return;
-                wakeLockPending = true;
-                try {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                    wakeLock.addEventListener('release', () => { wakeLock = null; });
-                } catch (_) { wakeLock = null; }
-                wakeLockPending = false;
-            }
-            function releaseWakeLock() {
-                if (wakeLock) { try { wakeLock.release().catch(() => {}); } catch (_) {} wakeLock = null; }
-            }
+            // Share the screen wake lock with other running timers.
+            function acquireWakeLock() { timerWakeLock.start('presentation'); }
+            function releaseWakeLock() { timerWakeLock.stop('presentation'); }
 
             // --- Persist a running timer so a reload or app restart does not lose it ---
             function saveSession() {
@@ -1865,7 +3546,7 @@
                 $('ptSectionEditor').innerHTML = sections.map((section, i) => `
                     <div class="pt-section-row" data-index="${i}">
                       <div><label for="ptName${i}"><span class="pt-color-dot" id="ptColorDot${i}" style="background:${sectionColor(section, i)}"></span>Section ${i + 1}</label><input id="ptName${i}" type="text" value="${escapeHtml(section.name)}" maxlength="60" placeholder="Section name" oninput="ptUpdateSection(${i},'name',this.value)"></div>
-                      <div><label for="ptMinutes${i}">Minutes</label><input id="ptMinutes${i}" type="number" min="0" max="60" step="any" value="${section.minutes}" oninput="ptUpdateSection(${i},'minutes',this.value)" title="Use the arrows for whole minutes, or type a decimal for seconds (for example, 2.5 = 2 minutes 30 seconds)."></div>
+                      <div><label for="ptMinutes${i}">Minutes</label><div class="pt-step"><button type="button" class="pt-step-btn" onclick="ptStepSectionMinutes(${i}, -1)" aria-label="Decrease section ${i + 1} by 1 minute">−</button><input id="ptMinutes${i}" type="number" min="0" max="60" step="any" value="${section.minutes}" oninput="ptUpdateSection(${i},'minutes',this.value)" title="Use −/+ for whole minutes, or type a decimal for seconds (for example, 2.5 = 2 minutes 30 seconds)."><button type="button" class="pt-step-btn" onclick="ptStepSectionMinutes(${i}, 1)" aria-label="Increase section ${i + 1} by 1 minute">+</button></div></div>
                       <div class="pt-color-control"><label for="ptColor${i}">Colour</label><input id="ptColor${i}" class="pt-color-input" type="color" value="${sectionColor(section, i)}" aria-label="Choose colour for section ${i + 1}" title="Choose section colour" oninput="ptUpdateSection(${i},'color',this.value)"></div>
                       <button type="button" class="pt-btn" aria-label="Remove section ${i+1}" title="Remove section" onclick="ptRemoveSection(${i})" ${sections.length===1?'disabled':''}>×</button>
                     </div>`).join('');
@@ -1927,7 +3608,7 @@
             function sanitizeTalk(raw) {
                 if (!raw || typeof raw !== 'object') return null;
                 const name = String(raw.name == null ? '' : raw.name).trim().slice(0, 100);
-                if (!name || !Array.isArray(raw.sections) || !raw.sections.length || raw.sections.length > 12) return null;
+                if (!name || !Array.isArray(raw.sections) || !raw.sections.length || raw.sections.length > 60) return null;
                 const secs = [];
                 for (let i = 0; i < raw.sections.length; i++) {
                     const s = raw.sections[i];
@@ -1937,7 +3618,7 @@
                     if (!sName || !Number.isFinite(minutes) || minutes <= 0 || minutes > 60) return null;
                     secs.push({ name: sName, minutes, color: (validColor(s.color) || defaultColor(i)).toLowerCase() });
                 }
-                if (secs.reduce((sum, s) => sum + s.minutes * 60, 0) > 3600) return null;
+                if (Math.round(secs.reduce((sum, s) => sum + s.minutes * 60, 0)) > 3600) return null;
                 return { name, sections: secs };
             }
             function encodeTalk(talk) {
@@ -2101,7 +3782,7 @@
                 updateTotal();
             };
             window.ptAddSection = () => {
-                if (sections.length >= 12) return;
+                if (sections.length >= 60) return;
                 sections.push({name:`Section ${sections.length + 1}`, minutes:5, color:defaultColor(sections.length)});
                 renderEditor(); updateTotal();
             };
@@ -2160,7 +3841,7 @@
             function sectionOffsets() {
                 let offset = 0;
                 return sections.map((s,i) => {
-                    const duration = Math.max(0, Number(s.minutes) || 0) * 60;
+                    const duration = Math.round(Math.max(0, Number(s.minutes) || 0) * 60);
                     const item = { ...s, index:i, start:offset, end:offset+duration, duration };
                     offset += duration;
                     return item;
